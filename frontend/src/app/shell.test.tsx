@@ -44,9 +44,12 @@ const otherRoleApis = (role: Role, paths: string[]) => paths.filter((p) => {
 afterEach(() => { vi.unstubAllGlobals(); });
 
 describe('routes', () => {
-  it('give every role exactly one screen, at its own path', () => {
+  it('give every role its screens at their own paths, SALES landing on the inbox', () => {
+    // EP-10e (A-96): SALES also has the two staff order screens of batch G; every other role has one screen.
+    const counts = { OPS: 1, SALES: 3, SECREV: 1, CUST: 1 } as const;
+    expect(homeRoute('SALES').key).toBe('inbox');
     for (const role of ['OPS', 'SALES', 'SECREV', 'CUST'] as const) {
-      expect(SCREEN_ROUTES.filter((r) => r.role === role)).toHaveLength(1);
+      expect(SCREEN_ROUTES.filter((r) => r.role === role)).toHaveLength(counts[role]);
       expect(resolve(homeRoute(role).path, role)).toEqual({ kind: 'screen', route: homeRoute(role) });
     }
     expect(new Set(SCREEN_ROUTES.map((r) => r.path)).size).toBe(SCREEN_ROUTES.length);
@@ -56,7 +59,10 @@ describe('routes', () => {
     expect(resolve('/cong-tac-ai', 'SALES')).toEqual({ kind: 'forbidden' });
     expect(resolve('/hop-cho/123', 'SALES')).toEqual({ kind: 'not-found' });
     expect(resolve('/', 'OPS')).toEqual({ kind: 'home' });
-    for (const r of SCREEN_ROUTES) expect(r.path).toMatch(/^\/[a-z-]+$/);
+    expect(resolve('/don-hang/cho-duyet/101', 'SALES')).toEqual({ kind: 'not-found' });
+    expect(resolve('/don-hang/doi-soat', 'OPS')).toEqual({ kind: 'forbidden' });
+    // Lower-case words only: no digits, so no order, request or conversation ID can be part of an address (D04).
+    for (const r of SCREEN_ROUTES) expect(r.path).toMatch(/^(\/[a-z-]+)+$/);
   });
 });
 

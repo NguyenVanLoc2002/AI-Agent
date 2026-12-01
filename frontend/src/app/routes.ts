@@ -5,7 +5,7 @@ import type { Role } from '../api/session';
 // every call (CLAUDE.md, rule 10). Labels, groups and icons come from the approved batch F artboards
 // (docs/design/prototypes/F2-Inbox, F4-Inspector, F5-KillSwitch, F1-Chat; docs/design/specs/50).
 
-export type ScreenKey = 'inbox' | 'kill-switch' | 'inspector' | 'chat';
+export type ScreenKey = 'inbox' | 'awaiting' | 'unknown' | 'kill-switch' | 'inspector' | 'chat';
 
 export interface ScreenRoute {
   key: ScreenKey;
@@ -21,6 +21,9 @@ export interface ScreenRoute {
 
 export const SCREEN_ROUTES: readonly ScreenRoute[] = [
   { key: 'inbox', path: '/hop-cho', role: 'SALES', group: 'Kinh doanh', label: 'Hộp chờ nhân viên', icon: 'users' },
+  // EP-10e batch G (docs/design/specs/60, FE-UI-D31, D35): two items of their own, each page reads one list.
+  { key: 'awaiting', path: '/don-hang/cho-duyet', role: 'SALES', group: 'Kinh doanh', label: 'Đơn chờ ghi duyệt', icon: 'clipboard-list' },
+  { key: 'unknown', path: '/don-hang/doi-soat', role: 'SALES', group: 'Kinh doanh', label: 'Đơn cần đối soát', icon: 'circle-pause' },
   { key: 'kill-switch', path: '/cong-tac-ai', role: 'OPS', group: 'Vận hành', label: 'Công tắc AI', icon: 'sliders-horizontal' },
   { key: 'inspector', path: '/su-kien-bao-mat', role: 'SECREV', group: 'Kiểm tra bảo mật', label: 'Sự kiện bảo mật', icon: 'shield-check' },
   { key: 'chat', path: '/chat', role: 'CUST', group: 'Khách hàng', label: 'Trò chuyện', icon: null },
@@ -32,7 +35,7 @@ export function routesFor(role: Role): ScreenRoute[] {
   return SCREEN_ROUTES.filter((r) => r.role === role);
 }
 
-/** The screen a role lands on after sign-in and on `/`. Every role has exactly one in this release. */
+/** The screen a role lands on after sign-in and on `/`: the first of its screens (SALES: the inbox). */
 export function homeRoute(role: Role): ScreenRoute {
   const route = routesFor(role)[0];
   if (!route) throw new Error(`no screen for role ${role}`);
