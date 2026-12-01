@@ -61,17 +61,18 @@ class ChatFlowIT extends ChatEnvironment {
         HttpResponse<String> response = send(client, conversation, "Xin chào");
         assertThat(response.statusCode()).as(response.body()).isEqualTo(200);
         assertThat(response.body()).contains("\"reply\":\"" + DEFAULT_ANSWER + "\"").contains("\"handedOff\":false")
-                .contains("\"quoteCard\":null");
+                .contains("\"quoteCard\":null").contains("\"replyKind\":\"TEXT\"");
         assertThat(providerBodies()).hasSize(1);
         assertThat(providerBodies().getFirst()).contains("Xin chào");
         assertThat(client.get("/api/demo/conversations/" + conversation + "/messages").body())
-                .contains("{\"direction\":\"CUSTOMER\",\"text\":\"Xin chào\",\"sentAt\":\"")
-                .contains("{\"direction\":\"BOT\",\"text\":\"" + DEFAULT_ANSWER + "\",\"sentAt\":\"");
+                .contains("{\"direction\":\"CUSTOMER\",\"kind\":\"TEXT\",\"text\":\"Xin chào\",\"sentAt\":\"")
+                .contains("{\"direction\":\"BOT\",\"kind\":\"TEXT\",\"text\":\"" + DEFAULT_ANSWER + "\",\"sentAt\":\"");
     }
 
     /**
      * UX13-MSG-TIME (A-61): every message carries {@code sentAt}, an ISO-8601 UTC instant truncated to whole
-     * seconds, oldest first; the view has exactly direction, text and sentAt (no message, turn or event ID).
+     * seconds, oldest first; the view has exactly direction, kind (A-93), text and sentAt (no message, turn or event
+     * ID).
      */
     @Test
     void messagesCarryTheirSentTimeInUtcWholeSeconds() {
@@ -88,7 +89,7 @@ class ChatFlowIT extends ChatEnvironment {
         List<String> sentAt = new ArrayList<>();
         for (JsonNode message : messages) {
             assertThat(message.properties()).extracting(Map.Entry::getKey)
-                    .containsExactly("direction", "text", "sentAt");
+                    .containsExactly("direction", "kind", "text", "sentAt");
             sentAt.add(message.get("sentAt").asText());
         }
         assertThat(sentAt).allMatch(value -> value.matches(UTC_SECONDS)).containsExactly(

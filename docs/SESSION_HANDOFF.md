@@ -1,6 +1,15 @@
 # Session handoff — AutoParts Agent Sandbox (APAS)
 
-## Current: STAFF-MSG-ID-AUDIT a reused staff event ID is audited, 2026-11-27 — committed locally
+## Current: CHAT-SYSTEM-TEXT fixed backend sentences are system messages, 2026-12-01 — committed locally
+- Branch `feat/CHAT-SYSTEM-TEXT` from `main` `ba9dc84` (STAFF-MSG-ID-AUDIT PR #76 merged). Owner 2026-12-01 ("theo đề xuất" = 1A–5A): DECISIONS_REQUIRED A-93; closes the A-68 OPEN item.
+- Change: migration `V21__message_kind.sql` (`message.kind` TEXT/SYSTEM, SYSTEM only on bot rows, backfill of the four sentences with their flag); `ChatTexts.Notice`, `ConversationStore.insertNotice`/`insertAnswer` (generic insert private), `ChatService.notice`/`answer`, `Chat.MessageKind`, `Chat.ChatMessage.kind`, `ChatTurn.replyKind`, `ConversationController.TurnView.replyKind`. Frontend: `api/chat.ts` (`kind`, `replyKind`; missing = TEXT, unknown or SYSTEM off a bot row = unreadable), F1 `CustomerChatPage` and F3 `StaffConversationPage` render `ChatMessage role="system"` (hidden prefix "Thông báo:" / "Thông báo gửi khách:"), F1 announcement repeats a same sentence; `mocks/backend.ts`. Docs: A-93, contract line in `TOOL_CONTRACTS.md`, backlog §2a (CHAT-SYSTEM-TEXT DONE, CHAT-SYSTEM-TIME PROPOSED), spec 50 F1 row.
+- Tests (VERIFIED 2026-12-01): `cd backend && ./mvnw -B clean verify` exit 0, 03:11–03:14 UTC (surefire 2399, failsafe 335 with 1 skipped pre-existing SEC03-F2, sec05-artifact-scan 1); mutants 21/21 red (failing tests counted, control runs green), sources restored (sha256). Frontend: typecheck 0, `npx vitest run` 318 passed, `npm run build` (incl. verify-no-mocks) 0, `ds:verify` 73.
+- NOT RUN: `npm run e2e` against the jar (no `APAS_DEMO_PASSWORD`); screen reader and 360 px rendering (UX review unverified items); CI.
+- Review (advisory): security-auditor 0H/0M/3L (L-1, L-2 fixed with tests, L-3 noted); ux-workflow-reviewer 0H/3M/4L (M1 fixed, M2 partly, time on the system line → CHAT-SYSTEM-TIME).
+- Rollback: revert the commit; V21 is forward-only (older code ignores the column; locally `docker compose down -v`).
+- Next: owner pushes and opens the PR; then PROPOSED CHAT-SYSTEM-TIME, FE-OFF-UNREADABLE, SEC04-OVERLAP; P4 waits for the batch G design.
+
+## Previous: STAFF-MSG-ID-AUDIT a reused staff event ID is audited, 2026-11-27 — merged (PR #76)
 - Branch `feat/STAFF-MSG-ID-AUDIT` from `main` `7d6727d` (STAFF-MSG-ID PR #75 merged). Owner 2026-11-27 ("Theo đề xuất" = 1A–4A): DECISIONS_REQUIRED A-92.
 - Change (backend only): `StaffChatService.post` records `STAFF_MESSAGE_POSTED` / `CONVERSATION` / `EVENT_ID_REUSED` separately (best effort, collapsed per minute) before the 409; `StaffMessageDedupIT` assertions. No migration, no frontend change. Docs: A-92, backlog §2a STAFF-MSG-ID-AUDIT DONE.
 - Tests (VERIFIED 2026-11-27): `cd backend && ./mvnw -B clean verify` exit 0, 08:24–08:29 UTC (surefire 2394, failsafe 331 with 1 skipped pre-existing SEC03-F2, sec05-artifact-scan 1); mutants red (failing tests reported, control run green): no record, record on a duplicate, record under ACCESS_DENIED; source restored (sha256).

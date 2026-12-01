@@ -19,6 +19,8 @@ import com.secureerp.agent.agent.Agent;
 import com.secureerp.agent.agent.AgentReply;
 import com.secureerp.agent.catalog.VehicleContext;
 import com.secureerp.agent.catalog.VinIntake;
+import com.secureerp.agent.conversation.Chat;
+import com.secureerp.agent.conversation.Chat.MessageKind;
 import com.secureerp.agent.conversation.ChatTurn;
 import com.secureerp.agent.handoff.HandoffReason;
 import com.secureerp.agent.handoff.Handoffs;
@@ -160,7 +162,7 @@ class ChatServiceTest {
         assertThat(turn.reply()).isEqualTo(ChatTexts.HANDED_OFF);
         verify(store).markHandoffPending(identity.principal(), ID);
         verify(handoffs).open(ID, HandoffReason.PROVIDER_ERROR, IdentityFixtures.TEAM_1);
-        verify(store).insertBot(eq(ID), any(), eq(ChatTexts.HANDED_OFF), eq(true));
+        verify(store).insertNotice(eq(ID), any(), eq(ChatTexts.Notice.HANDED_OFF), eq(true));
     }
 
     @Test
@@ -170,7 +172,7 @@ class ChatServiceTest {
         ChatTurn turn = chat.post(identity, ID, UUID.randomUUID(), "báo giá");
         assertThat(turn.handedOff()).isTrue();
         verify(handoffs).open(ID, HandoffReason.QUOTE_NOT_ISSUED, IdentityFixtures.TEAM_1);
-        verify(store, never()).insertBot(eq(ID), any(), eq("Báo giá đã được gửi."), anyBoolean());
+        verify(store, never()).insertAnswer(eq(ID), any(), eq("Báo giá đã được gửi."));
     }
 
     @Test
@@ -187,5 +189,102 @@ class ChatServiceTest {
         when(agent.reply(any())).thenReturn(new AgentReply.Answer("Chào bạn", null));
         chat.post(identity, ID, UUID.randomUUID(), "Xin chào");
         verify(store).customerTextsUpTo(ID, 7L, 6);
+    }
+
+    /**
+     * CHAT-SYSTEM-TEXT (A-93): every fixed backend sentence is stored and answered as SYSTEM. One path per fixed
+     * sentence: waiting for staff, with staff, invalid VIN, several VINs, handed off.
+     */
+    @Test
+    void everyFixedSentenceIsASystemMessage() {
+        when(store.admit(any(), any(), any(), any(), anyString(), anyBoolean(), any()))
+                .thenReturn(new ConversationStore.Admission.Admitted(7L, ConversationStore.Status.HANDOFF_PENDING))
+                .thenReturn(new ConversationStore.Admission.Admitted(8L, ConversationStore.Status.HUMAN_ACTIVE))
+                .thenReturn(new ConversationStore.Admission.Admitted(9L, ConversationStore.Status.ACTIVE_BOT));
+        assertSystem(chat.post(identity, ID, UUID.randomUUID(), "Xin chào"), ChatTexts.Notice.WAITING_FOR_STAFF, true);
+        assertSystem(chat.post(identity, ID, UUID.randomUUID(), "Xin chào"), ChatTexts.Notice.WITH_STAFF, true);
+        when(vehicles.register(any(), anyString())).thenReturn(new VinIntake.Invalid());
+        assertSystem(chat.post(identity, ID, UUID.randomUUID(), "VIN"), ChatTexts.Notice.VIN_AGAIN, false);
+        when(vehicles.register(any(), anyString())).thenReturn(new VinIntake.Multiple());
+        assertSystem(chat.post(identity, ID, UUID.randomUUID(), "VIN"), ChatTexts.Notice.VIN_AGAIN, false);
+        when(vehicles.register(any(), anyString())).thenReturn(new VinIntake.None());
+        when(agent.reply(any())).thenReturn(new AgentReply.Handoff(AgentReply.Reason.CUSTOMER_REQUEST));
+        assertSystem(chat.post(identity, ID, UUID.randomUUID(), "nhân viên"), ChatTexts.Notice.HANDED_OFF, true);
+
+        verify(store, never()).insertAnswer(any(), any(), anyString());
+    }
+
+    /**
+     * A-93: a model answer is TEXT whatever it says, even word for word a fixed sentence, so the model can never
+     * make its text look like a backend notice (the kind comes from the code path, not from the text).
+     */
+    @Test
+    void aModelAnswerIsTextEvenWhenItCopiesAFixedSentence() {
+        when(agent.reply(any())).thenReturn(new AgentReply.Answer(ChatTexts.HANDED_OFF, null));
+
+        ChatTurn turn = chat.post(identity, ID, UUID.randomUUID(), "Xin chào");
+
+        assertThat(turn.replyKind()).isEqualTo(MessageKind.TEXT);
+        assertThat(turn.handedOff()).isFalse();
+        verify(store).insertAnswer(eq(ID), any(), eq(ChatTexts.HANDED_OFF));
+        verify(store, never()).insertNotice(any(), any(), any(), anyBoolean());
+        verify(handoffs, never()).open(any(), any(), any());
+    }
+
+    /** A-93: a repeated client event answers with the stored kind, a fixed sentence or a model answer alike. */
+    @Test
+    void aRepeatedEventAnswersWithTheStoredKind() {
+        Instant started = Instant.parse("2026-11-19T07:59:00Z");
+        when(store.admit(any(), any(), any(), any(), anyString(), anyBoolean(), any()))
+                .thenReturn(new ConversationStore.Admission.Duplicate(new ConversationStore.PreviousTurn(
+                        UUID.randomUUID(), started, Optional.of(ChatTexts.WITH_STAFF), MessageKind.SYSTEM, true)))
+                .thenReturn(new ConversationStore.Admission.Duplicate(new ConversationStore.PreviousTurn(
+                        UUID.randomUUID(), started, Optional.of("Chào bạn"), MessageKind.TEXT, false)));
+
+        ChatTurn fixed = chat.post(identity, ID, UUID.randomUUID(), "Xin chào");
+        ChatTurn model = chat.post(identity, ID, UUID.randomUUID(), "Xin chào");
+
+        assertThat(fixed.duplicate()).isTrue();
+        assertThat(fixed.replyKind()).isEqualTo(MessageKind.SYSTEM);
+        assertThat(model.duplicate()).isTrue();
+        assertThat(model.replyKind()).isEqualTo(MessageKind.TEXT);
+        verify(store, never()).insertAnswer(any(), any(), anyString());
+        verify(store, never()).insertNotice(any(), any(), any(), anyBoolean());
+    }
+
+    /** A-93: an abandoned turn is completed as handed off on its replay, with the SYSTEM kind of that sentence. */
+    @Test
+    void anAbandonedTurnCompletedOnReplayIsASystemMessage() {
+        when(store.admit(any(), any(), any(), any(), anyString(), anyBoolean(), any()))
+                .thenReturn(new ConversationStore.Admission.Duplicate(new ConversationStore.PreviousTurn(
+                        UUID.randomUUID(), Instant.parse("2026-11-19T07:00:00Z"), Optional.empty(), MessageKind.TEXT,
+                        false)));
+
+        ChatTurn turn = chat.post(identity, ID, UUID.randomUUID(), "Xin chào");
+
+        assertThat(turn.duplicate()).isTrue();
+        assertThat(turn.reply()).isEqualTo(ChatTexts.HANDED_OFF);
+        assertThat(turn.replyKind()).isEqualTo(MessageKind.SYSTEM);
+    }
+
+    /** A-93: the read view carries the stored kind, nothing derived from the text. */
+    @Test
+    void theViewCarriesTheStoredKind() {
+        Instant at = Instant.parse("2026-11-19T08:00:00.700Z");
+        Chat.ChatMessage system = ChatService.view(new ConversationStore.StoredMessage(
+                ConversationStore.Direction.BOT, MessageKind.SYSTEM, ChatTexts.HANDED_OFF, at));
+        Chat.ChatMessage copied = ChatService.view(new ConversationStore.StoredMessage(
+                ConversationStore.Direction.BOT, MessageKind.TEXT, ChatTexts.HANDED_OFF, at));
+
+        assertThat(system.kind()).isEqualTo(MessageKind.SYSTEM);
+        assertThat(copied.kind()).isEqualTo(MessageKind.TEXT);
+        assertThat(system.sentAt()).isEqualTo(Instant.parse("2026-11-19T08:00:00Z"));
+    }
+
+    private void assertSystem(ChatTurn turn, ChatTexts.Notice notice, boolean handedOff) {
+        assertThat(turn.reply()).isEqualTo(notice.text());
+        assertThat(turn.replyKind()).isEqualTo(MessageKind.SYSTEM);
+        assertThat(turn.handedOff()).isEqualTo(handedOff);
+        verify(store).insertNotice(eq(ID), eq(turn.turnId()), eq(notice), eq(handedOff));
     }
 }

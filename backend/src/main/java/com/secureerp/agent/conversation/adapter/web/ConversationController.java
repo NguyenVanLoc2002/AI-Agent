@@ -55,7 +55,7 @@ class ConversationController {
     @PostMapping(path = "/{conversationId}/messages", consumes = MediaType.APPLICATION_JSON_VALUE)
     TurnView post(@PathVariable String conversationId, @Valid @RequestBody MessageRequest request) {
         ChatTurn turn = chat.post(session(), conversation(conversationId), request.clientEventId(), request.text());
-        return new TurnView(turn.turnId().toString(), turn.reply(), turn.handedOff(), turn.duplicate(),
+        return new TurnView(turn.turnId().toString(), turn.reply(), turn.replyKind(), turn.handedOff(), turn.duplicate(),
                 turn.card().map(QuoteCardView::of).orElse(null));
     }
 
@@ -94,7 +94,9 @@ class ConversationController {
     record ConversationStateView(Chat.CustomerState state) {
     }
 
-    record TurnView(String turnId, String reply, boolean handedOff, boolean duplicate, QuoteCardView quoteCard) {
+    /** {@code replyKind}: {@code SYSTEM} for a fixed backend sentence, {@code TEXT} for a model answer (A-93). */
+    record TurnView(String turnId, String reply, Chat.MessageKind replyKind, boolean handedOff, boolean duplicate,
+            QuoteCardView quoteCard) {
     }
 
     /**

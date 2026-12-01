@@ -27,8 +27,19 @@ public interface Chat {
      * A stored customer, bot or staff message as the owner (or the staff member holding the conversation) sees it:
      * sanitized or validated text only. {@code sentAt} is when the message was stored, in UTC and truncated to
      * whole seconds (UX13-MSG-TIME, A-61); the display time zone is the client's concern. No message ID.
+     * {@code kind} tells a fixed backend sentence ({@code SYSTEM}) from any other text (A-93).
      */
-    record ChatMessage(String direction, String text, Instant sentAt) {
+    record ChatMessage(String direction, MessageKind kind, String text, Instant sentAt) {
+    }
+
+    /**
+     * CHAT-SYSTEM-TEXT (A-93): {@code SYSTEM} is one of the backend's fixed sentences (handed off, waiting for staff,
+     * with staff, VIN prompt), set by the server when it stores the bot row, never derived from the text. Everything
+     * else, every model answer included, is {@code TEXT}. Never a reason (A-14).
+     */
+    enum MessageKind {
+        TEXT,
+        SYSTEM
     }
 
     /**

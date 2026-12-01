@@ -29,8 +29,13 @@ import org.springframework.boot.test.system.OutputCaptureExtension;
 class StaffInboxIT extends ChatEnvironment {
 
     private static final Pattern HANDOFF_ID = Pattern.compile("\"handoffId\":(\\d+)");
-    /** One message of the staff view: direction, text (no quote or backslash in these fixtures), sentAt. */
-    private static final String VIEW_ITEM = "\\{\"direction\":\"(CUSTOMER|BOT|STAFF)\",\"text\":\"[^\"\\\\]*\","
+    /**
+     * One message of the staff view: direction, kind (SYSTEM only on a bot row, A-93), text (no quote or backslash
+     * in these fixtures), sentAt.
+     */
+    private static final String VIEW_ITEM = "\\{(\"direction\":\"(CUSTOMER|STAFF)\",\"kind\":\"TEXT\""
+            + "|\"direction\":\"BOT\",\"kind\":\"(TEXT|SYSTEM)\"),"
+            + "\"text\":\"[^\"\\\\]*\","
             + "\"sentAt\":\"\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z\"}";
     private static final Pattern STAFF_VIEW = Pattern.compile("\\[" + VIEW_ITEM + "(," + VIEW_ITEM + ")*]");
     private static final String FAKE_CONVERSATION = "cv_NoSuchConversationAAAA";
@@ -117,7 +122,7 @@ class StaffInboxIT extends ChatEnvironment {
 
         // The holder reads and writes; the other team still gets 404.
         assertThat(sales.get(messages).body()).contains("Tôi cần tư vấn má phanh").contains("\"direction\":\"CUSTOMER\"");
-        // UX13-MSG-TIME (A-61): the staff view is the customer's view: direction, text, sentAt (UTC, seconds).
+        // UX13-MSG-TIME (A-61): the staff view is the customer's view: direction, kind, text, sentAt (UTC, seconds).
         assertThat(sales.get(messages).body()).matches(STAFF_VIEW)
                 .doesNotContain("conversationId").doesNotContain("messageId").doesNotContain("turnId");
         clock.advance(Duration.ofMillis(42_987)); // the staff message is stored at 08:00:42.987
@@ -126,7 +131,7 @@ class StaffInboxIT extends ChatEnvironment {
         assertThat(otherTeam.get(messages).statusCode()).isEqualTo(404);
         assertThat(otherTeam.postJson(messages, staffMessage("x")).statusCode()).isEqualTo(404);
         // A-61: both readers see the staff message at the same whole second (cut, not rounded).
-        String staffMessageView = "{\"direction\":\"STAFF\",\"text\":\"Chào anh, em là nhân viên tư vấn\","
+        String staffMessageView = "{\"direction\":\"STAFF\",\"kind\":\"TEXT\",\"text\":\"Chào anh, em là nhân viên tư vấn\","
                 + "\"sentAt\":\"2026-11-19T08:00:42Z\"}";
         assertThat(customer.get("/api/demo/conversations/" + conversation + "/messages").body())
                 .contains(staffMessageView);
