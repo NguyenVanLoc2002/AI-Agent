@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Hộp đối soát đơn chưa rõ kết quả</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/autopartsagentdesignsystem_aa8546/tokens.css">
+<link rel="stylesheet" href="ds/autopartsagentdesignsystem_aa8546/components/bundle.css">
+<script src="ds/autopartsagentdesignsystem_aa8546/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:var(--text-link)}a:hover{color:var(--action-primary-hover)}
+</style>
+</helmet>
+<div style="min-height: 1180px; box-sizing: border-box; padding: 32px; background: rgba(17,24,39,.40); font-family: var(--font-sans); color: var(--text-primary); display: flex; flex-direction: column; gap: 24px;">
+  <div style="display: flex; flex-direction: column; gap: 4px; max-width: 1376px; background: var(--bg-surface); border-radius: var(--radius-lg); padding: 16px 20px;">
+    <h1 style="margin: 0; font: var(--type-section-title);">G2 · Hộp ghi kết quả đối soát</h1>
+    <p style="margin: 0; font: var(--type-body); color: var(--text-secondary);">Dialog tone warning, role alertdialog. Kiểm tra số đơn ngay trên giao diện trước khi gửi. Không có nút tạo lại, thử lại hay gửi lại ERP.</p>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 24px; max-width: 1376px; align-items: start;">
+
+    <section aria-label="Đối soát, trường hợp thường" style="background: var(--bg-surface); border: 1px solid var(--border-card); border-radius: var(--radius-lg); box-shadow: var(--shadow-xl); padding: 24px; display: flex; flex-direction: column; gap: 16px;">
+      <span style="font: var(--type-overline); text-transform: uppercase; color: var(--text-secondary);">Thường · chọn Có trong ERP</span>
+      <div style="display: flex; gap: 12px; align-items: flex-start;">
+        <span style="color: var(--status-warning-fg); display: flex; padding-top: 2px;"><x-import component-from-global-scope="AutoPartsAgentDesignSystem_aa8546.Icon" name="triangle-alert"></x-import></span>
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+          <h2 style="margin: 0; font: var(--type-section-title);">Ghi kết quả đối soát cho mã APAS-DEMO-7F2A91</h2>
+          <p style="margin: 0; font: var(--type-body); color: var(--text-body);">Tra trên ERP bằng mã tra cứu này, rồi chọn kết quả bạn thấy. Sau khi ghi, không sửa được.</p>
+        </div>
+      </div>
+      <p style="margin: 0; font: var(--type-body); color: var(--text-secondary);">Báo giá <span class="ap-code" style="color: var(--text-primary);">BG-2026-0401</span> · phiên bản 1</p>
+      <fieldset style="margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 8px;">
+        <legend style="font: var(--type-label); padding: 0; margin-bottom: 8px;">Kết quả trên ERP</legend>
+        <x-import component-from-global-scope="AutoPartsAgentDesignSystem_aa8546.Radio" name="outcome-a" options="{{optsNormal}}" value="CREATED" direction="column"></x-import>
+      </fieldset>
+      <x-import component-from-global-scope="AutoPartsAgentDesignSystem_aa8546.Input" label="Số đơn ERP" required="{{yes}}" mono="{{yes}}" value="DN-DEMO-000176" helper="Tối đa 64 ký tự: chữ không dấu, số và : _ . -"></x-import>
+      <div style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px;">
+        <x-import component-from-global-scope="AutoPartsAgentDesignSystem_aa8546.Button" variant="secondary">Hủy</x-import>
+        <x-import component-from-global-scope="AutoPartsAgentDesignSystem_aa8546.Button" variant="primary" icon-left="square-check">Ghi kết quả đối soát</x-import>
+      </div>
+    </section>
+
+    <section aria-label="Đối soát khi ERP đã báo số đơn" style="background: var(--bg-surface); border: 1px solid var(--border-card); border-radius: var(--radius-lg); box-shadow: var(--shadow-xl); padding: 24px; display: flex; flex-direction: column; gap: 16px;">
+      <span style="font: var(--type-overline); text-transform: uppercase; color: var(--text-secondary);">ERP đã báo số đơn · chọn sẵn và khóa (Q3A)</span>
+      <div style="display: flex; gap: 12px; align-items: flex-start;">
+        <span style="color: var(--status-warning-fg); display: flex; padding-top: 2px;"><x-import component-from-global-scope="AutoPartsAgentDesignSystem_aa8546.Icon" name="triangle-alert"></x-import></span>
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+          <h2 style="margin: 0; font: var(--type-section-title);">Ghi kết quả đối soát cho mã APAS-DEMO-3C08E4</h2>
+          <p style="margin: 0; font: var(--type-body); color: var(--text-body);">ERP đã báo số đơn sau khi quá hạn chờ. Kiểm tra số đơn này trên ERP trước khi ghi. Sau khi ghi, không sửa được.</p>
+        </div>
+      </div>
+      <p style="margin: 0; font: var(--type-body); color: var(--text-secondary);">Báo giá <span class="ap-code" style="color: var(--text-primary);">BG-2026-0407</span> · phiên bản 2</p>
+      <fieldset style="margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 8px;">
+        <legend style="font: var(--type-label); padding: 0; margin-bottom: 8px;">Kết quả trên ERP</legend>
+        <x-import component-from-global-scope="AutoPartsAgentDesignSystem_aa8546.Radio" name="outcome-b" options="{{optsReported}}" value="CREATED" direction="column"></x-import>
+      </fieldset>
+      <x-import component-from-global-scope="AutoPartsAgentDesignSystem_aa8546.Input" label="Số đơn ERP" mono="{{yes}}" value="DN-DEMO-000178" restricted="{{yes}}" restricted-reason="Số đơn do ERP báo về, không sửa được"></x-import>
+      <div style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px;">
+        <x-import component-from-global-scope="AutoPartsAgentDesignSystem_aa8546.Button" variant="secondary">Hủy</x-import>
+        <x-import component-from-global-scope="AutoPartsAgentDesignSystem_aa8546.Button" variant="primary" icon-left="square-check">Ghi kết quả đối soát</x-import>
+      </div>
+    </section>
+
+    <section aria-label="Lỗi ô nhập" style="background: var(--bg-surface); border: 1px solid var(--border-card); border-radius: var(--radius-lg); box-shadow: var(--shadow-xl); padding: 24px; display: flex; flex-direction: column; gap: 16px;">
+      <span style="font: var(--type-overline); text-transform: uppercase; color: var(--text-secondary);">Lỗi ô nhập · kiểm tra trước khi gửi</span>
+      <x-import component-from-global-scope="AutoPartsAgentDesignSystem_aa8546.Input" label="Số đơn ERP" required="{{yes}}" mono="{{yes}}" value="" error="Nhập số đơn ERP khi chọn Có trong ERP."></x-import>
+      <x-import component-from-global-scope="AutoPartsAgentDesignSystem_aa8546.Input" label="Số đơn ERP" required="{{yes}}" mono="{{yes}}" value="DN 000/176" error="Số đơn chỉ gồm chữ không dấu, số và : _ . -, tối đa 64 ký tự."></x-import>
+      <div style="display: flex; flex-direction: column; gap: 8px;">
+        <span style="font: var(--type-label);">Kết quả trên ERP</span>
+        <x-import component-from-global-scope="AutoPartsAgentDesignSystem_aa8546.Radio" name="outcome-c" options="{{optsNormal}}" direction="column" aria-label="Kết quả trên ERP"></x-import>
+        <p role="alert" style="margin: 0; display: flex; align-items: center; gap: 6px; font: var(--type-caption); color: var(--status-error-fg);"><x-import component-from-global-scope="AutoPartsAgentDesignSystem_aa8546.Icon" name="circle-alert" size="{{fourteen}}"></x-import>Chọn một kết quả trước khi ghi.</p>
+      </div>
+      <p style="margin: 0; font: var(--type-caption); color: var(--text-secondary);">Chọn Không có trong ERP thì ô Số đơn ERP ẩn đi và không gửi số đơn.</p>
+    </section>
+
+    <section aria-label="Đang ghi và sau khi ghi" style="background: var(--bg-surface); border: 1px solid var(--border-card); border-radius: var(--radius-lg); box-shadow: var(--shadow-xl); padding: 24px; display: flex; flex-direction: column; gap: 16px;">
+      <span style="font: var(--type-overline); text-transform: uppercase; color: var(--text-secondary);">Đang ghi · nút khóa, Esc không đóng</span>
+      <div style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px;">
+        <x-import component-from-global-scope="AutoPartsAgentDesignSystem_aa8546.Button" variant="secondary" disabled="{{yes}}">Hủy</x-import>
+        <x-import component-from-global-scope="AutoPartsAgentDesignSystem_aa8546.Button" variant="primary" loading="{{yes}}">Đang ghi…</x-import>
+      </div>
+      <span style="font: var(--type-overline); text-transform: uppercase; color: var(--text-secondary);">Sau khi ghi thành công · hộp thoại đóng</span>
+      <x-import component-from-global-scope="AutoPartsAgentDesignSystem_aa8546.Toast" tone="success" title="Đã ghi đơn có trong ERP: DN-DEMO-000176" description="Đơn đã chuyển sang Đơn chờ ghi duyệt."></x-import>
+      <a href="G1-Awaiting.dc.html" style="font: var(--type-body); align-self: flex-start;">Xem Đơn chờ ghi duyệt</a>
+      <x-import component-from-global-scope="AutoPartsAgentDesignSystem_aa8546.Toast" tone="success" title="Đã ghi đơn không có trong ERP" description="Mã tra cứu APAS-DEMO-7F2A91 đã rời danh sách."></x-import>
+      <p style="margin: 0; font: var(--type-caption); color: var(--text-secondary);">Liên kết "Xem Đơn chờ ghi duyệt" nằm trong toast (action), không tự mở trang G1.</p>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1180}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      yes: true,
+      fourteen: 14,
+      optsNormal: [
+        { value: 'CREATED', label: 'Có trong ERP', description: 'Nhập số đơn ERP đã cấp cho đơn này.' },
+        { value: 'ABSENT', label: 'Không có trong ERP', description: 'ERP không có đơn nào với mã tra cứu này.' }
+      ],
+      optsReported: [
+        { value: 'CREATED', label: 'Có trong ERP', description: 'Số đơn do ERP báo về được điền sẵn.' },
+        { value: 'ABSENT', label: 'Không có trong ERP', description: 'Không chọn được: ERP đã báo số đơn cho mã tra cứu này.', disabled: true }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

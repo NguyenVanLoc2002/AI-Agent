@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Bảng nhãn tiếng Việt batch G</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/autopartsagentdesignsystem_aa8546/tokens.css">
+<link rel="stylesheet" href="ds/autopartsagentdesignsystem_aa8546/components/bundle.css">
+<script src="ds/autopartsagentdesignsystem_aa8546/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:var(--text-link)}a:hover{color:var(--action-primary-hover)}
+</style>
+</helmet>
+<div style="min-height: 900px; box-sizing: border-box; padding: 32px; background: var(--bg-app); font-family: var(--font-sans); color: var(--text-primary); display: flex; flex-direction: column; gap: 20px;">
+  <div style="display: flex; flex-direction: column; gap: 4px; max-width: 1376px;">
+    <h1 style="margin: 0; font: var(--type-page-title);">Bảng nhãn tiếng Việt</h1>
+    <p style="margin: 0; font: var(--type-body); color: var(--text-secondary);">Giá trị kỹ thuật chỉ dùng trong mã, không bao giờ hiện trên giao diện. Giá trị lạ ngoài bảng: bộ giải mã từ chối cả phản hồi và hiện trạng thái Lỗi đọc.</p>
+  </div>
+
+  <div style="background: var(--bg-surface); border: 1px solid var(--border-card); border-radius: var(--radius-lg); overflow-x: auto; max-width: 1376px;">
+    <table style="width: 100%; min-width: 760px; border-collapse: collapse; font: var(--type-table);">
+      <caption style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0);">Nhãn tiếng Việt cho Decision, Finding và trạng thái trả về</caption>
+      <thead>
+        <tr style="text-align: left; color: var(--text-secondary);">
+          <th scope="col" style="font: var(--type-table-header); text-transform: uppercase; letter-spacing: var(--tracking-caps); padding: 12px 16px; border-bottom: 1px solid var(--border-default);">Nhóm</th>
+          <th scope="col" style="font: var(--type-table-header); text-transform: uppercase; letter-spacing: var(--tracking-caps); padding: 12px 16px; border-bottom: 1px solid var(--border-default);">Giá trị kỹ thuật</th>
+          <th scope="col" style="font: var(--type-table-header); text-transform: uppercase; letter-spacing: var(--tracking-caps); padding: 12px 16px; border-bottom: 1px solid var(--border-default);">Nhãn trên giao diện</th>
+          <th scope="col" style="font: var(--type-table-header); text-transform: uppercase; letter-spacing: var(--tracking-caps); padding: 12px 16px; border-bottom: 1px solid var(--border-default);">Hiển thị</th>
+          <th scope="col" style="font: var(--type-table-header); text-transform: uppercase; letter-spacing: var(--tracking-caps); padding: 12px 16px; border-bottom: 1px solid var(--border-default);">Dùng ở</th>
+        </tr>
+      </thead>
+      <tbody>
+        <sc-for list="{{rows}}" as="row" hint-placeholder-count="8">
+          <tr style="height: 44px;">
+            <td style="padding: 10px 16px; border-bottom: 1px solid var(--border-subtle); color: var(--text-secondary);">{{row.group}}</td>
+            <td style="padding: 10px 16px; border-bottom: 1px solid var(--border-subtle);"><span class="ap-code">{{row.value}}</span></td>
+            <td style="padding: 10px 16px; border-bottom: 1px solid var(--border-subtle);">{{row.label}}</td>
+            <td style="padding: 10px 16px; border-bottom: 1px solid var(--border-subtle);">
+              <x-import component-from-global-scope="AutoPartsAgentDesignSystem_aa8546.Badge" tone="{{row.tone}}" shape="pill" size="sm">{{row.label}}</x-import>
+            </td>
+            <td style="padding: 10px 16px; border-bottom: 1px solid var(--border-subtle); color: var(--text-body);">{{row.where}}</td>
+          </tr>
+        </sc-for>
+      </tbody>
+    </table>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; max-width: 1376px;">
+    <section aria-label="Nhãn nút và tiêu đề" style="background: var(--bg-surface); border: 1px solid var(--border-card); border-radius: var(--radius-lg); padding: 20px; display: flex; flex-direction: column; gap: 8px; font: var(--type-body);">
+      <h2 style="margin: 0; font: var(--type-card-title);">Nút và tiêu đề hộp thoại (Q4A)</h2>
+      <p style="margin: 0;">Nút trên dòng G1: <strong>Ghi đã duyệt</strong> · <strong>Ghi đã từ chối</strong></p>
+      <p style="margin: 0;">Tiêu đề: "Ghi đơn {số đơn ERP} đã được duyệt trên ERP?" / "… đã bị từ chối trên ERP?"</p>
+      <p style="margin: 0;">Nút trên dòng G2 và trong hộp thoại: <strong>Ghi kết quả đối soát</strong></p>
+    </section>
+    <section aria-label="Mục sidebar" style="background: var(--bg-surface); border: 1px solid var(--border-card); border-radius: var(--radius-lg); padding: 20px; display: flex; flex-direction: column; gap: 8px; font: var(--type-body);">
+      <h2 style="margin: 0; font: var(--type-card-title);">Mục sidebar nhóm Kinh doanh (Q2A)</h2>
+      <p style="margin: 0;"><strong>Đơn chờ ghi duyệt</strong> · biểu tượng clipboard-list</p>
+      <p style="margin: 0;"><strong>Đơn cần đối soát</strong> · biểu tượng circle-pause</p>
+      <p style="margin: 0; color: var(--text-secondary);">Không có số đếm cạnh mục: số đếm cần đọc danh sách ngoài trang (thêm lượt ghi nhật ký STAFF_LIST_READ).</p>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      rows: [
+        { group: 'Decision (G1, gửi đi)', value: 'APPROVED', label: 'Đã duyệt', tone: 'success', where: 'Nút Ghi đã duyệt' },
+        { group: 'Decision (G1, gửi đi)', value: 'REJECTED', label: 'Đã từ chối', tone: 'neutral', where: 'Nút Ghi đã từ chối' },
+        { group: 'DecidedView.status', value: 'STAFF_APPROVED', label: 'Đã ghi: duyệt trên ERP', tone: 'success', where: 'Toast sau khi ghi G1' },
+        { group: 'DecidedView.status', value: 'STAFF_REJECTED', label: 'Đã ghi: từ chối trên ERP', tone: 'neutral', where: 'Toast sau khi ghi G1' },
+        { group: 'Finding (G2, gửi đi)', value: 'CREATED', label: 'Có trong ERP', tone: 'info', where: 'Lựa chọn trong hộp đối soát' },
+        { group: 'Finding (G2, gửi đi)', value: 'ABSENT', label: 'Không có trong ERP', tone: 'neutral', where: 'Lựa chọn trong hộp đối soát' },
+        { group: 'ReconciledView.status', value: 'RECONCILED_CREATED', label: 'Đã đối soát: có trong ERP', tone: 'info', where: 'Toast sau khi ghi G2' },
+        { group: 'ReconciledView.status', value: 'RECONCILED_ABSENT', label: 'Đã đối soát: không có trong ERP', tone: 'neutral', where: 'Toast sau khi ghi G2' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
