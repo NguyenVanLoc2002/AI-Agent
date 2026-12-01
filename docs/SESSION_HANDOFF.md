@@ -1,13 +1,23 @@
 # Session handoff — AutoParts Agent Sandbox (APAS)
 
-## Current: OUTPUT-ORDER-CLAIM-CROSS-TURN a quote from an earlier turn makes the order-claim check strict, 2026-12-01 — committed locally
+## Current: OUTPUT-ORDER-CLAIM-CROSS-TURN a quote from an earlier turn makes the order-claim check strict, 2026-12-01 — PR #82 open
 - Branch `fix/OUTPUT-ORDER-CLAIM-CROSS-TURN` from `main` `3d55c29` (MUTATION-RERUN PR #80 merged). Owner 2026-12-01 ("theo đề xuất" = 1A–4A): DECISIONS_REQUIRED A-97 (written as A-96; the open EP-10e branch in `AI-Agent-orders` uses A-96).
 - Change (backend only): migration `V22__conversation_quote_issued.sql`; `ConversationStore` (`markQuoteIssued`, flag read in `admit`), `ChatService` (record on an issued quote, also before a handoff), `AgentReply.Handoff.quoteIssued`, `AgentTurn.quoteIssuedEarlier`, `DefaultAgent` (orderContext, every handoff exit reports an issued quote). Tests: `DefaultAgentTest`, `ChatServiceTest`, new `OrderClaimCrossTurnIT` (4), `ApplicationBootstrapIT` (V22). Mutations: `docs/security/mutations/a97_cross_turn.py` (14/14 red), runner `IT_TESTS`.
 - Tests (VERIFIED 2026-12-01): `cd backend && ./mvnw -B clean verify` exit 0, 07:46–07:50 UTC (surefire 2590, failsafe 339 with 1 skipped pre-existing SEC03-F2, sec05-artifact-scan 1); mutations 14/14 red (control 67), source restored.
 - NOT RUN: frontend and E2E (no frontend change); CI; concurrent-post IT.
 - Review (advisory): security-auditor 0H/1M/4L, qa-gatekeeper 0H/3M/5L; fixes and residuals in A-97.
 - Rollback: revert the commit; V22 is forward-only (older code ignores the column; locally `docker compose down -v`).
-- Next: owner pushes and opens the PR (if EP-10e merges first with A-96, no renumbering is needed); then PROPOSED OUTPUT-ORDER-STATUS-SERVER, CHAT-SYSTEM-TIME, FE-OFF-UNREADABLE, SEC04-OVERLAP.
+- Merge: `origin/main` `48f58e8` (EP-10e PR #81, A-96) merged into the branch; conflicts only here and in DECISIONS_REQUIRED (both added a row: A-96 there, A-97 here); no code overlap (PR #81 changed frontend and docs only).
+- Next: review and merge PR #82; then PROPOSED OUTPUT-ORDER-STATUS-SERVER, CHAT-SYSTEM-TIME, FE-OFF-UNREADABLE, SEC04-OVERLAP.
+
+## Previous: FE-UI-P4 EP-10e staff order screens G1/G2, 2026-12-01 — merged (PR #81)
+- Worktree `D:/Project_Private/AI-Agent-orders`, branch `feat/EP-10e-staff-orders` from `main` `9c8b8d0` (batch G design PR #79 merged). DECISIONS_REQUIRED A-96 (PROPOSED, owner review; written as A-95, renumbered after PR #80), FE-UI-D39..D42.
+- Change (frontend): `src/api/orders.ts` (+test), `src/pages/orders/{orderList,AwaitingDecisionPage,UnknownOrdersPage}.tsx` (+`orders.test.tsx`), `src/app/{routes,App,toast}.tsx`, `src/design-system/components/forms/Radio.{jsx,d.ts}` (reviewed copy) + `sources.json` + `index.ts`, `src/mocks/backend.ts` (+test), `src/app/shell.test.tsx` (SALES has 3 screens; paths without digits), `e2e-shell/shell.spec.ts` (G1/G2 at 1440, 1024). Docs: A-95, DECISIONS, PROGRESS, SCREEN_INVENTORY, P4 phase, IMPLEMENTATION_PLAN (EP-10e, FE-UI-P4 DONE pending review; FE-E2E-ORDERS PROPOSED), frontend README.
+- Tests (VERIFIED 2026-12-01): typecheck 0; vitest 373 passed twice; build + verify-no-mocks 0; ds:verify 75; npm audit 0; e2e:shell 15 passed; 5 mutants red.
+- NOT RUN: `npm run e2e` against the jar (no `APAS_DEMO_PASSWORD`, FE-E2E-ORDERS); screen reader; browser contrast.
+- Review (advisory): security-auditor 0H/0M/4L, ux-workflow-reviewer 0H/3M/6L; fixed except UX L4 (cannot happen) and L9 (copy for the owner).
+- Rollback: revert the commit; no migration.
+- Next: (1) owner reviews A-96, pushes, opens the PR; (2) FE-E2E-ORDERS when a demo password and a way to create an OUTCOME_UNKNOWN order exist; (3) FE-SHELL-FLAKY (shell focus test failed 1 of 3 full runs on 2026-12-01, not seen in this branch's 4 runs).
 
 ## Previous: MUTATION-RERUN-A83-A86 the A-83 and A-86 mutation evidence re-run, 2026-12-01 — merged (PR #80)
 - Branch `fix/MUTATION-RERUN-A83-A86` from `main` `f125be0` (CHAT-SYSTEM-TEXT PR #78 merged). Owner 2026-12-01 ("theo đề xuất" = 1A–5A): DECISIONS_REQUIRED A-95 (written as A-94, renumbered: PR #79 took A-94); A-83 and A-86 mutation claims struck through as void.

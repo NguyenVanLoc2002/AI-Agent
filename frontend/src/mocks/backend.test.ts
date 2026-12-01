@@ -5,6 +5,7 @@ import { readEvents } from '../api/inspector';
 import { readSwitch, setSwitch } from '../api/killSwitch';
 import { currentSession, login, logout } from '../api/session';
 import { listHandoffs } from '../api/staff';
+import { listAwaiting, listUnknown, recordDecision, recordReconciliation } from '../api/orders';
 import { createMockFetch, MOCK_PASSWORD } from './backend';
 
 // FE-UI-P2 (A-80 D05): every answer of the dev/test mock goes through the app's own decoders, which fail closed on an
@@ -47,6 +48,22 @@ describe('mock backend', () => {
     expect(await readState(id)).toBe('BOT');
     expect(await readMessages(id)).toEqual([]);
     expect((await postMessage(id, crypto.randomUUID(), 'Xin chào')).card).toBeNull();
+  });
+
+  it('answers the staff order lists and writes in the shapes the decoders accept (EP-10e)', async () => {
+    use('SALES');
+    expect(await listAwaiting()).toHaveLength(2);
+    const unknown = await listUnknown();
+    expect(unknown.map((o) => o.reportedErpOrderRef)).toEqual([null, 'DN-DEMO-000178']);
+    expect(await status(recordReconciliation(202, 'CREATED', 'DN-OTHER'))).toBe(409);
+    expect(await recordReconciliation(201, 'CREATED', 'DN-DEMO-000176')).toBe('RECONCILED_CREATED');
+    expect((await listAwaiting()).map((o) => o.erpOrderRef)).toContain('DN-DEMO-000176');
+    expect(await recordDecision(101, 'APPROVED')).toBe('STAFF_APPROVED');
+    expect(await recordDecision(101, 'APPROVED')).toBe('STAFF_APPROVED');
+    expect(await status(recordDecision(101, 'REJECTED'))).toBe(409);
+    expect(await status(recordDecision(999, 'APPROVED'))).toBe(404);
+    use('OPS');
+    expect(await status(listAwaiting())).toBe(403);
   });
 
   it('refuses another role\'s area with 403 and unknown paths with 404', async () => {

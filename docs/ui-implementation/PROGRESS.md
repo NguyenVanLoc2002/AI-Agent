@@ -12,7 +12,7 @@ Ký hiệu: `[ ]` chưa làm · `[~]` đang làm · `[x]` xong (VERIFIED) · `[!
 | P2 App Layout | XONG (duyệt + commit) | 2026-11-26 | 2026-11-26 | `evidence/P2-quality-gate.md`, A-84 |
 | FE-REACT19 (trước P3) | XONG (PR #70 merged) | 2026-11-26 | 2026-11-26 | `evidence/FE-REACT19.md`, A-85 |
 | P3 Batch F vào khung | XONG (duyệt + commit) | 2026-11-26 | 2026-11-27 | `evidence/P3-quality-gate.md`, A-87 |
-| P4 Đơn hàng NV (EP-10e) | READY (thiết kế duyệt 2026-12-01) | — | — | `docs/design/specs/60-batch-g-don-hang-nhan-vien.md`, A-94 |
+| P4 Đơn hàng NV (EP-10e) | XONG, chờ duyệt (A-96) | 2026-12-01 | 2026-12-01 | `docs/design/specs/60-batch-g-don-hang-nhan-vien.md`, A-94, A-96 |
 | P5 Batch A–E | BLOCKED (UX-xx, contract) | — | — | — |
 | P6 Chất lượng | Liên tục | — | — | — |
 | W-BIZ Xung đột A–E | Chờ quyết định chủ dự án | 2026-11-26 | — | `CONFLICT_RESOLUTION_MATRIX.md` |
@@ -74,14 +74,14 @@ Ký hiệu: `[ ]` chưa làm · `[~]` đang làm · `[x]` xong (VERIFIED) · `[!
 
 ## P4 · Đơn hàng NV (GATED)
 - [x] P4-T00 Thiết kế batch G được duyệt 2026-12-01 (A-94, FE-UI-D34..D38): `docs/design/specs/60-batch-g-don-hang-nhan-vien.md`, `docs/design/prototypes/G*.dc.html`
-- [ ] P4-T01 Bảng trường API
-- [ ] P4-T02 `api/orders.ts` + decoder
-- [ ] P4-T03 Nhãn tiếng Việt
-- [ ] P4-T04 Page G1 chờ ghi quyết định
-- [ ] P4-T05 Page G2 đối soát
-- [ ] P4-T06 Mock theo contract
-- [ ] P4-T07 E2E
-- [ ] P4-T08 TRACEABILITY, backlog, README
+- [x] P4-T01 Bảng trường API — `specs/60` §Phạm vi, đối chiếu lại `StaffDecisionController`, `OrderReconciliationController` (null có trong JSON, không có `fail-on-null`)
+- [x] P4-T02 `api/orders.ts` + decoder fail closed (`orders.test.ts`)
+- [x] P4-T03 Nhãn tiếng Việt — toast cố định `toast.tsx` (D40)
+- [x] P4-T04 Page G1 `pages/orders/AwaitingDecisionPage.tsx`
+- [x] P4-T05 Page G2 `pages/orders/UnknownOrdersPage.tsx` + `Radio` (D39)
+- [x] P4-T06 Mock theo contract (`src/mocks/backend.ts`, kiểm bằng decoder)
+- [~] P4-T07 E2E: `e2e:shell` (mock, 1440 + 1024) có; với backend thật NOT RUN (thiếu `APAS_DEMO_PASSWORD`) → §2a FE-E2E-ORDERS
+- [x] P4-T08 backlog, README (TRACEABILITY trỏ sang IMPLEMENTATION_PLAN §3–§4)
 
 ## W-BIZ · Xung đột A–E (song song)
 - [x] W-BIZ-T01 Nhóm 0: UX-16, UX-07, UX-18, UX-05 (A-81)

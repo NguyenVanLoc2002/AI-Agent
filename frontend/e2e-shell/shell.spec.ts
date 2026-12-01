@@ -106,3 +106,36 @@ test('in forced colours a focused design-system control still has a visible outl
   expect(outline.style).toBe('solid');
   expect(outline.width).toBeGreaterThan(0);
 });
+
+// EP-10e batch G (A-95; docs/design/specs/60): G1 and G2 in a real browser against the dev mock's synthetic orders.
+for (const width of [1440, 1024]) {
+  test(`staff orders at ${width} px: G2 reconcile moves an order to G1, G1 records a decision, no horizontal page scroll`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await signIn(page, 'sales', '#/don-hang/doi-soat');
+
+    await expect(page.getByRole('heading', { level: 1, name: 'Đơn cần đối soát' })).toBeVisible();
+    await expect(page.getByText('ERP đã báo số đơn DN-DEMO-000178')).toBeVisible();
+    expect(await horizontalOverflow(page)).toBe(0);
+
+    await page.getByRole('button', { name: 'Ghi kết quả đối soát cho mã APAS-DEMO-7F2A91' }).click();
+    const reconcile = page.getByRole('alertdialog', { name: 'Ghi kết quả đối soát cho mã APAS-DEMO-7F2A91' });
+    await reconcile.getByText('Có trong ERP', { exact: true }).click();
+    await reconcile.getByRole('textbox', { name: /Số đơn ERP/ }).fill('DN-DEMO-000176');
+    await reconcile.getByRole('button', { name: 'Ghi kết quả đối soát' }).click();
+    await expect(page.getByText('Đã ghi đơn có trong ERP')).toBeVisible();
+    await expect(page.getByText('APAS-DEMO-7F2A91')).toHaveCount(0);
+
+    await page.getByRole('button', { name: 'Xem Đơn chờ ghi duyệt' }).click();
+    await expect(page).toHaveURL(/#\/don-hang\/cho-duyet$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'Đơn chờ ghi quyết định duyệt' })).toBeVisible();
+    await expect(page.getByText('DN-DEMO-000176')).toBeVisible();
+    expect(await horizontalOverflow(page)).toBe(0);
+
+    await page.getByRole('button', { name: 'Ghi đã duyệt đơn DN-DEMO-000171' }).click();
+    const decide = page.getByRole('alertdialog', { name: 'Ghi đơn DN-DEMO-000171 đã được duyệt trên ERP?' });
+    await decide.getByRole('button', { name: 'Ghi đã duyệt' }).click();
+    await expect(page.getByText('Đã ghi đơn được duyệt')).toBeVisible();
+    await expect(page.getByText('DN-DEMO-000171')).toHaveCount(0);
+    await page.screenshot({ path: `test-results/staff-orders-${width}.png`, fullPage: true });
+  });
+}
