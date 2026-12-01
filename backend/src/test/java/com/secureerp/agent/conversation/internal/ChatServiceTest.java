@@ -9,6 +9,8 @@ import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -17,6 +19,7 @@ import static org.mockito.Mockito.when;
 
 import com.secureerp.agent.agent.Agent;
 import com.secureerp.agent.agent.AgentReply;
+import com.secureerp.agent.agent.AgentTurn;
 import com.secureerp.agent.catalog.VehicleContext;
 import com.secureerp.agent.catalog.VinIntake;
 import com.secureerp.agent.conversation.Chat;
@@ -44,6 +47,8 @@ import java.util.UUID;
 import java.util.function.Consumer;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+import org.mockito.InOrder;
 import org.springframework.transaction.TransactionStatus;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -77,11 +82,11 @@ class ChatServiceTest {
             return null;
         }).when(transactions).executeWithoutResult(any());
         String digest = identity.customer().orElseThrow().bindingDigest();
-        when(store.findOwned(identity.principal(), ID))
-                .thenReturn(Optional.of(new ConversationStore.Conversation(ID, digest, ConversationStore.Status.ACTIVE_BOT)));
+        when(store.findOwned(identity.principal(), ID)).thenReturn(Optional.of(
+                new ConversationStore.Conversation(ID, digest, ConversationStore.Status.ACTIVE_BOT)));
         when(sanitizer.sanitize(anyString())).thenReturn(new InboundSanitizer.Sanitized("Xin chào", Set.of()));
         when(store.admit(any(), any(), any(), any(), anyString(), anyBoolean(), any()))
-                .thenReturn(new ConversationStore.Admission.Admitted(7L, ConversationStore.Status.ACTIVE_BOT));
+                .thenReturn(new ConversationStore.Admission.Admitted(7L, ConversationStore.Status.ACTIVE_BOT, false));
         when(vehicles.register(any(), anyString())).thenReturn(new VinIntake.None());
         when(store.customerTextsUpTo(eq(ID), anyLong(), anyInt())).thenReturn(List.of("Xin chào"));
     }
@@ -184,6 +189,70 @@ class ChatServiceTest {
         verify(handoffs).open(ID, HandoffReason.PROVIDER_ERROR, IdentityFixtures.TEAM_1);
     }
 
+    /** A-97: an issued quote is recorded for the conversation before the card is rendered and the answer stored. */
+    @Test
+    void anIssuedQuoteIsRecordedBeforeItsCard() {
+        when(agent.reply(any())).thenReturn(new AgentReply.Answer("Báo giá đã được gửi.", "qh_QQQQQQQQQQQQQQQQQQQQQQ"));
+        when(cards.render(anyString(), any(), any())).thenReturn(Optional.empty());
+        chat.post(identity, ID, UUID.randomUUID(), "báo giá");
+
+        InOrder order = inOrder(store, cards);
+        order.verify(store).markQuoteIssued(identity.principal(), ID);
+        order.verify(cards).render(anyString(), any(), any());
+    }
+
+    /** A-97: no quote issued, nothing recorded, whether the turn is answered or handed off. */
+    @Test
+    void aTurnWithoutAQuoteRecordsNothing() {
+        when(agent.reply(any())).thenReturn(new AgentReply.Answer("Chào bạn", null))
+                .thenReturn(new AgentReply.Handoff(AgentReply.Reason.CUSTOMER_REQUEST));
+        chat.post(identity, ID, UUID.randomUUID(), "Xin chào");
+        chat.post(identity, ID, UUID.randomUUID(), "nhân viên");
+        verify(store, never()).markQuoteIssued(any(), any());
+    }
+
+    /** A-97 review M-1: a quote issued in a turn that is then handed off is recorded before the handoff. */
+    @Test
+    void aQuoteIssuedBeforeAHandoffIsRecorded() {
+        when(agent.reply(any())).thenReturn(new AgentReply.Handoff(AgentReply.Reason.OUTPUT_REJECTED, true));
+        ChatTurn turn = chat.post(identity, ID, UUID.randomUUID(), "2 bộ má phanh");
+
+        assertThat(turn.handedOff()).isTrue();
+        InOrder order = inOrder(store, handoffs);
+        order.verify(store).markQuoteIssued(identity.principal(), ID);
+        order.verify(handoffs).open(ID, HandoffReason.OUTPUT_REJECTED, IdentityFixtures.TEAM_1);
+    }
+
+    /** A-97 review L-4: a failed record fails closed: a handoff, no answer stored. */
+    @Test
+    void aFailedRecordHandsOff() {
+        when(agent.reply(any())).thenReturn(new AgentReply.Answer("Báo giá đã được gửi.", "qh_QQQQQQQQQQQQQQQQQQQQQQ"));
+        doThrow(new IllegalStateException("db down")).when(store).markQuoteIssued(any(), any());
+
+        ChatTurn turn = chat.post(identity, ID, UUID.randomUUID(), "báo giá");
+
+        assertThat(turn.handedOff()).isTrue();
+        verify(handoffs).open(ID, HandoffReason.PROVIDER_ERROR, IdentityFixtures.TEAM_1);
+        verify(store, never()).insertAnswer(any(), any(), anyString());
+    }
+
+    /**
+     * A-97: the earlier quote reaches the agent from the admission (read under the turn lock, review security L-1),
+     * not from the ownership read before it.
+     */
+    @Test
+    void theAgentLearnsOfAnEarlierQuoteFromTheAdmission() {
+        when(agent.reply(any())).thenReturn(new AgentReply.Answer("Chào bạn", null));
+        chat.post(identity, ID, UUID.randomUUID(), "ok em");
+        when(store.admit(any(), any(), any(), any(), anyString(), anyBoolean(), any()))
+                .thenReturn(new ConversationStore.Admission.Admitted(8L, ConversationStore.Status.ACTIVE_BOT, true));
+        chat.post(identity, ID, UUID.randomUUID(), "ok em");
+
+        ArgumentCaptor<AgentTurn> turns = ArgumentCaptor.forClass(AgentTurn.class);
+        verify(agent, times(2)).reply(turns.capture());
+        assertThat(turns.getAllValues()).extracting(AgentTurn::quoteIssuedEarlier).containsExactly(false, true);
+    }
+
     @Test
     void theHistoryIsBoundedByThisTurnsMessage() {
         when(agent.reply(any())).thenReturn(new AgentReply.Answer("Chào bạn", null));
@@ -198,9 +267,9 @@ class ChatServiceTest {
     @Test
     void everyFixedSentenceIsASystemMessage() {
         when(store.admit(any(), any(), any(), any(), anyString(), anyBoolean(), any()))
-                .thenReturn(new ConversationStore.Admission.Admitted(7L, ConversationStore.Status.HANDOFF_PENDING))
-                .thenReturn(new ConversationStore.Admission.Admitted(8L, ConversationStore.Status.HUMAN_ACTIVE))
-                .thenReturn(new ConversationStore.Admission.Admitted(9L, ConversationStore.Status.ACTIVE_BOT));
+                .thenReturn(new ConversationStore.Admission.Admitted(7L, ConversationStore.Status.HANDOFF_PENDING, false))
+                .thenReturn(new ConversationStore.Admission.Admitted(8L, ConversationStore.Status.HUMAN_ACTIVE, false))
+                .thenReturn(new ConversationStore.Admission.Admitted(9L, ConversationStore.Status.ACTIVE_BOT, false));
         assertSystem(chat.post(identity, ID, UUID.randomUUID(), "Xin chào"), ChatTexts.Notice.WAITING_FOR_STAFF, true);
         assertSystem(chat.post(identity, ID, UUID.randomUUID(), "Xin chào"), ChatTexts.Notice.WITH_STAFF, true);
         when(vehicles.register(any(), anyString())).thenReturn(new VinIntake.Invalid());

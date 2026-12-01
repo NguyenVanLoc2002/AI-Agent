@@ -96,8 +96,9 @@ class DefaultAgent implements Agent {
         String issuedHandle = null;
         // OUTPUT-ORDER-CLAIM-CONTEXT (A-90, 2A): stricter order claims when the customer names an order or a quote,
         // or a quote tool was proposed in this turn. Server-side inputs only: the sanitized customer texts, the tool
-        // proposals and their results. Not across turns: a quote from an earlier turn is not known here (A-90 gap).
-        boolean orderContext = OutputValidator.orderTopic(turn.customerTexts());
+        // proposals and their results. OUTPUT-ORDER-CLAIM-CROSS-TURN (A-97): also when the agent issued a quote in an
+        // earlier turn of this conversation (server state from the conversation module; never sent to the model).
+        boolean orderContext = turn.quoteIssuedEarlier() || OutputValidator.orderTopic(turn.customerTexts());
 
         for (int call = 1; call <= MAX_MODEL_CALLS; call++) {
             ModelRequest request = new ModelRequest(UUID.randomUUID().toString(), SYSTEM_PROMPT_ID, messages, context,
@@ -105,7 +106,7 @@ class DefaultAgent implements Agent {
             GatewayResult result = gateway.complete(request);
             Optional<Reason> failure = failure(result);
             if (failure.isPresent()) {
-                return handoff(failure.get(), call);
+                return handoff(failure.get(), call, issuedHandle != null);
             }
             ModelResponse response = ((GatewayResult.Completed) result).response();
             if (response.toolProposals().isEmpty()) {
@@ -113,7 +114,7 @@ class DefaultAgent implements Agent {
                         orderContext);
                 if (rejection.isPresent()) {
                     log.warn("agent.turn output_rejected kind={} call={}", rejection.get(), call);
-                    return handoff(Reason.OUTPUT_REJECTED, call);
+                    return handoff(Reason.OUTPUT_REJECTED, call, issuedHandle != null);
                 }
                 log.info("agent.turn answered calls={} toolResults={} quote={}", call, results.size(),
                         issuedHandle != null);
@@ -121,11 +122,11 @@ class DefaultAgent implements Agent {
             }
             Optional<Reason> off = switchedOff();
             if (off.isPresent()) {
-                return handoff(off.get(), call);
+                return handoff(off.get(), call, issuedHandle != null);
             }
             for (ToolProposal proposal : response.toolProposals()) {
                 if (results.size() >= ModelRequest.MAX_TOOL_RESULTS) {
-                    return handoff(Reason.TOOL_REJECTED_REPEATED, call);
+                    return handoff(Reason.TOOL_REJECTED_REPEATED, call, issuedHandle != null);
                 }
                 // A-90 review (security M1, backend M1): a quote proposal turns the context on even when the tool
                 // rejects it (a ToolErrorResult without handoff lets the model answer again). Case-insensitive, so
@@ -141,11 +142,11 @@ class DefaultAgent implements Agent {
                     issuedHandle = quote.quoteHandle();
                 }
                 if (outcome.handoffRequired()) {
-                    return handoff(toolHandoffReason(outcome), call);
+                    return handoff(toolHandoffReason(outcome), call, issuedHandle != null);
                 }
             }
         }
-        return handoff(Reason.AGENT_LIMIT, MAX_MODEL_CALLS);
+        return handoff(Reason.AGENT_LIMIT, MAX_MODEL_CALLS, issuedHandle != null);
     }
 
     /** ADR-011: deterministic, customer-only history. The last text is the current message. */
@@ -221,8 +222,9 @@ class DefaultAgent implements Agent {
         }
     }
 
-    private static AgentReply handoff(Reason reason, int calls) {
-        log.warn("agent.turn handoff reason={} calls={}", reason, calls);
-        return new AgentReply.Handoff(reason);
+    /** {@code quoteIssued}: a quote was issued earlier in this turn (A-97 review M-1: every exit reports it). */
+    private static AgentReply handoff(Reason reason, int calls, boolean quoteIssued) {
+        log.warn("agent.turn handoff reason={} calls={} quote={}", reason, calls, quoteIssued);
+        return new AgentReply.Handoff(reason, quoteIssued);
     }
 }

@@ -3,7 +3,8 @@
 Usage (from the repository root, Windows or POSIX):
     python -I docs/security/mutations/run_mutations.py docs/security/mutations/a83_order_claim.py [name ...]
 
-A list file defines TESTS (the surefire -Dtest value), MIN_TESTS (the least number of tests the control must run, so
+A list file defines TESTS (the surefire -Dtest value), optionally IT_TESTS (failsafe -Dit.test: the runner then
+runs `verify`, and the counts of every plugin summary are added up), MIN_TESTS (the least number of tests the control must run, so
 a filter Maven did not receive whole is caught) and MUTANTS: (name, file relative to the repository root,
 [(old, new), ...]). Every old text must occur exactly once (line endings are matched to the file). The runner first
 runs the tests on the unchanged source (control: must pass), then each mutant. A mutant is RED only when surefire
@@ -34,10 +35,13 @@ BROKEN = ("ExceptionInInitializerError", "PatternSyntaxException", "NoClassDefFo
 TIMEOUT_S = 900
 
 
-def run_tests(tests):
-    """Returns (verdict, detail, test count)."""
+def run_tests(tests, it_tests=None):
+    """Returns (verdict, detail, test count). With IT_TESTS, runs `verify` so the integration tests run too."""
     # Full path to the wrapper: with NoDefaultCurrentDirectoryInExePath=1, a bare "mvnw.cmd" is never found.
     cmd = [str(WRAPPER), "-B", "-o", "test", "-Dtest=" + tests, "-Dsurefire.failIfNoSpecifiedTests=false"]
+    if it_tests:
+        cmd[3] = "verify"
+        cmd.append("-Dit.test=" + it_tests)
     try:
         out = subprocess.run(cmd, cwd=BACKEND, capture_output=True, text=True, encoding="utf-8", errors="replace",
                              shell=False, timeout=TIMEOUT_S).stdout
@@ -51,7 +55,9 @@ def run_tests(tests):
     totals = SUMMARY.findall(out)
     if not totals:
         return "INVALID", "no test summary", 0
-    run, failed = int(totals[-1][0]), int(totals[-1][1]) + int(totals[-1][2])
+    # One summary per plugin run (surefire; with `verify` also failsafe and the artifact scan): count them all.
+    run = sum(int(t[0]) for t in totals)
+    failed = sum(int(t[1]) + int(t[2]) for t in totals)
     if not failed:
         return "GREEN", f"{run} passed", run
     classes = sorted(set(FAILED_CLASS.findall(out)))
@@ -63,7 +69,8 @@ def main():
     spec = runpy.run_path(sys.argv[1])
     only = set(sys.argv[2:])
     tests, mutants, minimum = spec["TESTS"], spec["MUTANTS"], spec["MIN_TESTS"]
-    verdict, detail, count = run_tests(tests)
+    it_tests = spec.get("IT_TESTS")
+    verdict, detail, count = run_tests(tests, it_tests)
     print(f"control: {verdict} ({detail})", flush=True)
     if verdict != "GREEN":
         sys.exit("control run is not green: no mutant verdict is meaningful")
@@ -90,7 +97,7 @@ def main():
         else:
             path.write_bytes(mutated.encode("utf-8"))
             try:
-                verdict, detail, _ = run_tests(tests)
+                verdict, detail, _ = run_tests(tests, it_tests)
             finally:
                 path.write_bytes(original)
                 if hashlib.sha256(path.read_bytes()).digest() != hashlib.sha256(original).digest():

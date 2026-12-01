@@ -74,8 +74,12 @@ class DefaultAgentTest {
     private final DefaultAgent agent = new DefaultAgent(gateway, tools, killSwitch);
 
     private static AgentTurn turn(String... texts) {
+        return turn(false, texts);
+    }
+
+    private static AgentTurn turn(boolean quoteIssuedEarlier, String... texts) {
         return new AgentTurn(IdentityFixtures.principal("AgentPrincipal"), Role.CUST, Channel.WEB_CHAT, CONVERSATION,
-                TURN, IdentityFixtures.customer("AgentCustomer"), List.of(texts), null);
+                TURN, IdentityFixtures.customer("AgentCustomer"), List.of(texts), null, quoteIssuedEarlier);
     }
 
     private static GatewayResult text(String text) {
@@ -153,6 +157,41 @@ class DefaultAgentTest {
                 .isEqualTo(new AgentReply.Handoff(AgentReply.Reason.OUTPUT_REJECTED));
     }
 
+    /**
+     * OUTPUT-ORDER-CLAIM-CROSS-TURN (A-97): a quote issued in an earlier turn turns the context on, though this turn
+     * has no order word and no quote tool ("ok em" after the quote).
+     */
+    @Test
+    void aQuoteFromAnEarlierTurnTurnsOnTheContext() {
+        answers.add(text("Dạ duyệt rồi"));
+        assertThat(agent.reply(turn(true, "2 bộ má phanh trước", "ok em")))
+                .isEqualTo(new AgentReply.Handoff(AgentReply.Reason.OUTPUT_REJECTED));
+        answers.add(text("Anh yên tâm, đã được duyệt rồi"));
+        assertThat(agent.reply(turn(true, "ok em")))
+                .isEqualTo(new AgentReply.Handoff(AgentReply.Reason.OUTPUT_REJECTED));
+    }
+
+    /** A-97: the same turn without an earlier quote stays on the A-83 rules (control of the test above). */
+    @Test
+    void withoutAnEarlierQuoteTheSameTurnPasses() {
+        answers.add(text("Dạ duyệt rồi"));
+        assertThat(agent.reply(turn(false, "2 bộ má phanh trước", "ok em")))
+                .isEqualTo(new AgentReply.Answer("Dạ duyệt rồi", null));
+    }
+
+    /** A-97: the flag only changes the output check; the model request is the same with and without it. */
+    @Test
+    void theEarlierQuoteFlagNeverReachesTheModel() {
+        answers.add(text("Dạ, em kiểm tra giúp anh."));
+        answers.add(text("Dạ, em kiểm tra giúp anh."));
+        agent.reply(turn(false, "2 bộ má phanh trước", "ok em"));
+        agent.reply(turn(true, "2 bộ má phanh trước", "ok em"));
+
+        assertThat(requests).hasSize(2);
+        // Only the random trace ID differs.
+        assertThat(requests.get(1)).usingRecursiveComparison().ignoringFields("traceId").isEqualTo(requests.get(0));
+    }
+
     /** A-90: without an order or a quote in the turn, the stricter rule stays off (A-83 gap). */
     @Test
     void withoutAnOrderContextTheStricterRuleIsOff() {
@@ -168,8 +207,38 @@ class DefaultAgentTest {
                 false);
         answers.add(tool("requestQuote", "{\"lines\":[{\"productRef\":\"pr_PPPPPPPPPPPPPPPPPPPPPP\",\"quantity\":2}]}"));
         answers.add(text("Dạ duyệt rồi ạ"));
+        // A-97 review M-1: the quote was issued before the handoff, so the handoff says so.
         assertThat(agent.reply(turn("lấy 2 cái")))
-                .isEqualTo(new AgentReply.Handoff(AgentReply.Reason.OUTPUT_REJECTED));
+                .isEqualTo(new AgentReply.Handoff(AgentReply.Reason.OUTPUT_REJECTED, true));
+    }
+
+    /**
+     * A-97 review M-1: every exit after an issued quote reports it (here a provider failure on the next call and the
+     * call limit), so the conversation records it even though no card is shown.
+     */
+    @Test
+    void everyHandoffAfterAnIssuedQuoteReportsIt() {
+        toolBehaviour = proposal -> new ToolOutcome(new QuoteRequestResult(QuoteRequestResult.Status.ISSUED, HANDLE, 1),
+                false);
+        String quote = "{\"lines\":[{\"productRef\":\"pr_PPPPPPPPPPPPPPPPPPPPPP\",\"quantity\":2}]}";
+        answers.add(tool("requestQuote", quote));
+        answers.add(new GatewayResult.Failed(GatewayResult.FailureReason.INVALID_PROVIDER_RESPONSE));
+        assertThat(agent.reply(turn("lấy 2 cái")))
+                .isEqualTo(new AgentReply.Handoff(AgentReply.Reason.PROVIDER_ERROR, true));
+
+        answers.add(tool("requestQuote", quote));
+        answers.add(tool("requestQuote", quote));
+        answers.add(tool("requestQuote", quote));
+        assertThat(agent.reply(turn("lấy 2 cái")))
+                .isEqualTo(new AgentReply.Handoff(AgentReply.Reason.AGENT_LIMIT, true));
+    }
+
+    /** A-97: a handoff in a turn without an issued quote says so too (no record). */
+    @Test
+    void aHandoffWithoutAQuoteReportsNone() {
+        answers.add(new GatewayResult.Failed(GatewayResult.FailureReason.INVALID_PROVIDER_RESPONSE));
+        assertThat(agent.reply(turn("lấy 2 cái")))
+                .isEqualTo(new AgentReply.Handoff(AgentReply.Reason.PROVIDER_ERROR, false));
     }
 
     /** A-90 review (security M1, backend M1, QA H1): a rejected quote proposal turns the context on too. */
