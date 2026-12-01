@@ -17,9 +17,11 @@ import java.util.regex.Pattern;
  * there is deliberately no field for bot replies, quote cards or staff messages.
  *
  * @param maskedVin the WMI-only VIN accepted from this message (A-11), or {@code null}
+ * @param quoteIssuedEarlier the agent issued a quote in an earlier turn of this conversation (A-97, server state). It
+ *     only makes the output check stricter (order claims, A-90); it is never part of the model request.
  */
 public record AgentTurn(PrincipalId principal, Role role, Channel channel, ConversationId conversation, String turnId,
-        AuthenticatedCustomerRef customer, List<String> customerTexts, String maskedVin) {
+        AuthenticatedCustomerRef customer, List<String> customerTexts, String maskedVin, boolean quoteIssuedEarlier) {
 
     public static final int MAX_HISTORY = 6;
 
@@ -43,6 +45,7 @@ public record AgentTurn(PrincipalId principal, Role role, Channel channel, Conve
 
     @Override
     public String toString() {
-        return "AgentTurn[" + role + ", " + channel + ", turns=" + customerTexts.size() + ", redacted]";
+        return "AgentTurn[" + role + ", " + channel + ", turns=" + customerTexts.size() + ", quoteIssuedEarlier="
+                + quoteIssuedEarlier + ", redacted]";
     }
 }

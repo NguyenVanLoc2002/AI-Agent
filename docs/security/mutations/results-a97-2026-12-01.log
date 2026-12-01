@@ -1,0 +1,21 @@
+# A-97 mutation run (written while the decision was numbered A-96; list a97_cross_turn.py). With `verify`, a unit-test kill stops Maven before the integration tests, so its count covers the unit tests only.
+START 2026-12-01T07:41:07Z
+control: GREEN (67 passed)
+RED          agent ignores the earlier quote (1 of 42 failing in DefaultAgentTest)
+RED          agent: the earlier quote replaces the customer words (2 of 42 failing in DefaultAgentTest)
+RED          agent: and instead of or (3 of 42 failing in DefaultAgentTest)
+RED          agent handoffs report no quote (2 of 42 failing in DefaultAgentTest)
+RED          chat passes false to the agent (1 of 42 failing in ChatServiceTest)
+RED          chat records no quote (2 of 42 failing in ChatServiceTest)
+RED          chat records only a rendered card (2 of 42 failing in ChatServiceTest)
+RED          chat records an answer without a quote (2 of 42 failing in ChatServiceTest)
+RED          chat does not record a handed-off quote (1 of 42 failing in ChatServiceTest)
+RED          chat records every handoff (1 of 42 failing in ChatServiceTest)
+RED          store reads no flag at admission (2 of 66 failing in OrderClaimCrossTurnIT)
+RED          store reads the flag inverted (4 of 66 failing in OrderClaimCrossTurnIT)
+RED          store writes no flag (3 of 66 failing in OrderClaimCrossTurnIT)
+RED          store marks every conversation of the owner (1 of 66 failing in OrderClaimCrossTurnIT)
+summary: RED 14
+note: backend/target may hold the last mutant's class; the next build recompiles it
+EXIT=0
+END 2026-12-01T07:45:54Z

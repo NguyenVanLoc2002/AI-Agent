@@ -60,6 +60,10 @@ class ConversationStore {
     record StoredMessage(Direction direction, MessageKind kind, String text, Instant sentAt) {
     }
 
+    /** The conversation as read under the turn lock at admission. */
+    private record TurnState(Status status, boolean quoteIssued) {
+    }
+
     /** Limits checked at admission (ConversationProperties). */
     record TurnLimits(int perConversation, int perPrincipal, Instant since, Instant inFlightSince) {
     }
@@ -68,7 +72,11 @@ class ConversationStore {
     sealed interface Admission {
 
         /** Stored; {@code status} is the conversation status read under the lock. */
-        record Admitted(long messageId, Status status) implements Admission {
+        /**
+         * {@code quoteIssued}: the agent issued a quote in an earlier turn (V22, A-97), read with the status under
+         * the turn lock, so a turn admitted right after a quote turn sees it (review security L-1, QA M2).
+         */
+        record Admitted(long messageId, Status status, boolean quoteIssued) implements Admission {
         }
 
         record Duplicate(PreviousTurn turn) implements Admission {
@@ -163,14 +171,15 @@ class ConversationStore {
                     || (byPrincipal != null && byPrincipal >= limits.perPrincipal())) {
                 return new Admission.RateLimited();
             }
-            Status status = jdbc.queryForObject("select status from conversation where conversation_id = ? "
-                    + "and owner_principal = ?", (rs, row) -> Status.valueOf(rs.getString(1)), id.value(),
-                    owner.pseudonym());
+            TurnState state = jdbc.queryForObject("select status, quote_issued_at is not null "
+                    + "from conversation where conversation_id = ? and owner_principal = ?",
+                    (rs, row) -> new TurnState(Status.valueOf(rs.getString(1)), rs.getBoolean(2)),
+                    id.value(), owner.pseudonym());
             Long messageId = jdbc.queryForObject("insert into message (conversation_id, turn_id, direction, "
                             + "client_event_id, text, blocked, created_at) values (?, ?, 'CUSTOMER', ?, ?, ?, ?) "
                             + "returning message_id", Long.class,
                     id.value(), turnId, clientEventId, text, blocked, Timestamp.from(clock.instant()));
-            return new Admission.Admitted(Objects.requireNonNull(messageId), status);
+            return new Admission.Admitted(Objects.requireNonNull(messageId), state.status(), state.quoteIssued());
         }));
     }
 
@@ -182,6 +191,16 @@ class ConversationStore {
                                 Optional.ofNullable(rs.getString(3)), kind(rs.getString(5)), rs.getBoolean(4)),
                         id.value(), clientEventId)
                 .stream().findFirst();
+    }
+
+    /**
+     * OUTPUT-ORDER-CLAIM-CROSS-TURN (A-97): records the first time the agent issued a quote in this conversation, so
+     * the later turns check order claims strictly (A-90). Idempotent (the first time stays), guarded by the owner; no
+     * version bump: it changes no state the customer or staff act on.
+     */
+    void markQuoteIssued(PrincipalId owner, ConversationId id) {
+        jdbc.update("update conversation set quote_issued_at = ? where conversation_id = ? and owner_principal = ? "
+                + "and quote_issued_at is null", Timestamp.from(clock.instant()), id.value(), owner.pseudonym());
     }
 
     /**

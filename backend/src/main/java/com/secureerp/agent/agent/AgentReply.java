@@ -27,10 +27,19 @@ public sealed interface AgentReply {
         }
     }
 
-    record Handoff(Reason reason) implements AgentReply {
+    /**
+     * {@code quoteIssued}: the {@code requestQuote} tool issued a quote in this turn before it was handed off, so the
+     * caller records it for the later turns (A-97 review M-1); never the handle, the customer sees no card.
+     */
+    record Handoff(Reason reason, boolean quoteIssued) implements AgentReply {
 
         public Handoff {
             Objects.requireNonNull(reason, "reason");
+        }
+
+        /** A handoff in a turn that issued no quote. */
+        public Handoff(Reason reason) {
+            this(reason, false);
         }
     }
 

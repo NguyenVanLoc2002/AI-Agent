@@ -1,6 +1,15 @@
 # Session handoff — AutoParts Agent Sandbox (APAS)
 
-## Current: MUTATION-RERUN-A83-A86 the A-83 and A-86 mutation evidence re-run, 2026-12-01 — PR #80 open
+## Current: OUTPUT-ORDER-CLAIM-CROSS-TURN a quote from an earlier turn makes the order-claim check strict, 2026-12-01 — committed locally
+- Branch `fix/OUTPUT-ORDER-CLAIM-CROSS-TURN` from `main` `3d55c29` (MUTATION-RERUN PR #80 merged). Owner 2026-12-01 ("theo đề xuất" = 1A–4A): DECISIONS_REQUIRED A-97 (written as A-96; the open EP-10e branch in `AI-Agent-orders` uses A-96).
+- Change (backend only): migration `V22__conversation_quote_issued.sql`; `ConversationStore` (`markQuoteIssued`, flag read in `admit`), `ChatService` (record on an issued quote, also before a handoff), `AgentReply.Handoff.quoteIssued`, `AgentTurn.quoteIssuedEarlier`, `DefaultAgent` (orderContext, every handoff exit reports an issued quote). Tests: `DefaultAgentTest`, `ChatServiceTest`, new `OrderClaimCrossTurnIT` (4), `ApplicationBootstrapIT` (V22). Mutations: `docs/security/mutations/a97_cross_turn.py` (14/14 red), runner `IT_TESTS`.
+- Tests (VERIFIED 2026-12-01): `cd backend && ./mvnw -B clean verify` exit 0, 07:46–07:50 UTC (surefire 2590, failsafe 339 with 1 skipped pre-existing SEC03-F2, sec05-artifact-scan 1); mutations 14/14 red (control 67), source restored.
+- NOT RUN: frontend and E2E (no frontend change); CI; concurrent-post IT.
+- Review (advisory): security-auditor 0H/1M/4L, qa-gatekeeper 0H/3M/5L; fixes and residuals in A-97.
+- Rollback: revert the commit; V22 is forward-only (older code ignores the column; locally `docker compose down -v`).
+- Next: owner pushes and opens the PR (if EP-10e merges first with A-96, no renumbering is needed); then PROPOSED OUTPUT-ORDER-STATUS-SERVER, CHAT-SYSTEM-TIME, FE-OFF-UNREADABLE, SEC04-OVERLAP.
+
+## Previous: MUTATION-RERUN-A83-A86 the A-83 and A-86 mutation evidence re-run, 2026-12-01 — merged (PR #80)
 - Branch `fix/MUTATION-RERUN-A83-A86` from `main` `f125be0` (CHAT-SYSTEM-TEXT PR #78 merged). Owner 2026-12-01 ("theo đề xuất" = 1A–5A): DECISIONS_REQUIRED A-95 (written as A-94, renumbered: PR #79 took A-94); A-83 and A-86 mutation claims struck through as void.
 - Change: `docs/security/mutations/` (runner `run_mutations.py`, lists `a83_order_claim.py` 47 and `a86_english_money.py` 27 rebuilt from the old names, `README.md`, `results-2026-12-01.log`); tests `OutputValidatorOrderClaimRerunTest` (17) and `OutputValidatorEnglishMoneyRerunTest` (2). No production code change, no migration.
 - Results (VERIFIED 2026-12-01): first run with the existing tests A-83 36/47, A-86 26/27; final run 05:02–05:20 UTC (control 1433) A-83 46/47 (1 equivalent: "X2 no NOT_AN_ORDER"), A-86 27/27, no INVALID/SUSPECT; source restored (SHA-256). `cd backend && ./mvnw -B clean verify` exit 0, 05:21–05:24 UTC (surefire 2580, failsafe 335 with 1 skipped pre-existing SEC03-F2, sec05-artifact-scan 1).

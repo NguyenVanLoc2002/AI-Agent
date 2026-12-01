@@ -196,13 +196,23 @@ class ChatService implements Chat {
 
         List<String> history = store.customerTextsUpTo(id, admitted.messageId(), AgentTurn.MAX_HISTORY);
         AgentReply answer = agent.reply(new AgentTurn(identity.principal(), identity.role(), identity.channel(), id,
-                turnId.toString(), customer, history, maskedVin));
+                turnId.toString(), customer, history, maskedVin, admitted.quoteIssued()));
         return switch (answer) {
-            case AgentReply.Handoff handoff -> handOff(identity, id, turnId, reason(handoff.reason()));
+            case AgentReply.Handoff handoff -> {
+                if (handoff.quoteIssued()) {
+                    // A-97 review M-1: a quote issued in a turn that was then handed off still makes the later turns
+                    // strict (staff may give the customer its reference, and the AI answers again after a resolve).
+                    store.markQuoteIssued(identity.principal(), id);
+                }
+                yield handOff(identity, id, turnId, reason(handoff.reason()));
+            }
             case AgentReply.Answer text -> {
                 if (text.issuedQuoteHandle().isEmpty()) {
                     yield answer(id, turnId, text.text(), null);
                 }
+                // A-97: recorded before the card is rendered, so a quote that cannot be shown still makes the later
+                // turns strict (fail closed).
+                store.markQuoteIssued(identity.principal(), id);
                 Optional<QuoteCard> card = quoteCards.render(text.issuedQuoteHandle().get(), id, customer);
                 if (card.isEmpty()) {
                     // The answer talks about a quote the customer cannot see: hand off instead (fail closed).
