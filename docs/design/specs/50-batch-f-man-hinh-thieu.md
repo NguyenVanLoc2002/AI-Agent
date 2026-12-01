@@ -48,7 +48,7 @@ Artboard: `F1-Handoff.dc.html` (390×844) · Đã thiết kế
 |---|---|
 | Điểm vào | Lượt trả về `handedOff=true`, hoặc khách mở lại cuộc trò chuyện đang chờ. |
 | Thao tác người dùng | Vẫn nhắn được; tin được lưu cho nhân viên. |
-| Dữ liệu hiển thị | Banner "Đang chờ nhân viên tư vấn". Các câu cố định của backend (`ChatTexts`) hiện như tin hệ thống. Tin nhân viên có nhãn "Nhân viên tư vấn". **Không bao giờ hiện lý do chuyển** (A-14). |
+| Dữ liệu hiển thị | Banner "Đang chờ nhân viên tư vấn". Các câu cố định của backend (`ChatTexts`) hiện như tin hệ thống (đã có 2026-12-01: `kind = SYSTEM` trong API, CHAT-SYSTEM-TEXT, A-93). Tin nhân viên có nhãn "Nhân viên tư vấn". **Không bao giờ hiện lý do chuyển** (A-14). |
 | Chuyển màn hình | Nhân viên hoàn tất → trở lại CH-01, trợ lý AI trả lời tiếp. |
 | Phụ thuộc quyền | Chỉ khách sở hữu hội thoại. |
 | Đang tải & lỗi | Như CH-01. |

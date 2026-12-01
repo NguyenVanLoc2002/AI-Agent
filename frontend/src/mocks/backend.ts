@@ -79,7 +79,7 @@ export function createMockFetch(initialRole: Role | null = null): typeof fetch {
     if (route === `GET /api/demo/conversations/${CONVERSATION}`) return json(200, { state: 'BOT' });
     if (route === `GET /api/demo/conversations/${CONVERSATION}/messages`) return json(200, []);
     if (route === `POST /api/demo/conversations/${CONVERSATION}/messages`) {
-      return json(200, { reply: 'Đây là câu trả lời mô phỏng, không có dữ liệu thật.', handedOff: false, duplicate: false, quoteCard: null });
+      return json(200, { reply: 'Đây là câu trả lời mô phỏng, không có dữ liệu thật.', replyKind: 'TEXT', handedOff: false, duplicate: false, quoteCard: null });
     }
     return problem(404, 'NOT_FOUND');
   };

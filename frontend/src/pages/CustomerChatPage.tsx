@@ -70,6 +70,7 @@ export function CustomerChatPage({ customerLinked, onUnauthenticated }: Props) {
   /** UX review M1: only a newly arrived bot or staff message is announced, not the whole list. */
   const [announcement, setAnnouncement] = useState('');
   const seen = useRef<number | null>(null);
+  const announced = useRef(0);
   useCustomerStatus(phase.kind === 'ready' ? STATUS[state] : null);
   useEffect(() => {
     mounted.current = true;
@@ -144,7 +145,11 @@ export function CustomerChatPage({ customerLinked, onUnauthenticated }: Props) {
     seen.current = messages.length;
     const last = messages[messages.length - 1];
     if (previous === null || messages.length <= previous || !last || last.direction === 'CUSTOMER') return;
-    setAnnouncement(`${last.direction === 'STAFF' ? 'Nhân viên tư vấn' : 'Trợ lý AI'}: ${last.text}`);
+    const author = last.kind === 'SYSTEM' ? 'Thông báo' : last.direction === 'STAFF' ? 'Nhân viên tư vấn' : 'Trợ lý AI';
+    // A-93 UX review M1: the same sentence twice (e.g. "đã nhận được tin nhắn") must change the live region, or it
+    // is not read again; a trailing no-break space alternates, which screen readers do not speak.
+    announced.current += 1;
+    setAnnouncement(`${author}: ${last.text}${announced.current % 2 === 0 ? '\u00A0' : ''}`);
   }, [messages, phase.kind]);
 
   // A-68 (4A): staff replies arrive by reading again, only while staff handle the conversation.
@@ -193,7 +198,8 @@ export function CustomerChatPage({ customerLinked, onUnauthenticated }: Props) {
         await refresh(phase.conversationId);
       } catch {
         // The answer arrived but the history could not be read again: show it locally.
-        setMessages((current) => [...current, { direction: 'CUSTOMER', text: trimmed, sentAt: null }, { direction: 'BOT', text: turn.reply, sentAt: null }]);
+        setMessages((current) => [...current, { direction: 'CUSTOMER', kind: 'TEXT', text: trimmed, sentAt: null },
+          { direction: 'BOT', kind: turn.replyKind, text: turn.reply, sentAt: null }]);
         if (turn.handedOff) setState('WAITING_STAFF');
       }
     } catch (error) {
@@ -315,6 +321,10 @@ function messageTime(sentAt: Date | null): string | undefined {
 
 function MessageView({ message }: { message: Message }) {
   const time = messageTime(message.sentAt);
+  if (message.kind === 'SYSTEM') {
+    // CHAT-SYSTEM-TEXT (A-93, F1-Handoff artboard): a fixed backend sentence is a system line, not an AI answer.
+    return <ChatMessage role="system"><span className="ap-visually-hidden">Thông báo: </span><span>{message.text}</span></ChatMessage>;
+  }
   if (message.direction === 'CUSTOMER') {
     // F1 artboard author "Bạn": the user bubble shows no author, so it is given to screen readers.
     return <ChatMessage role="user" time={time}><span className="ap-visually-hidden">Bạn: </span><span>{message.text}</span></ChatMessage>;

@@ -312,8 +312,17 @@ const AUTHORS: Record<Message['direction'], string> = { CUSTOMER: 'Khách hàng'
 
 // F3 artboard: the design-system ChatMessage. The customer's bubble shows no author, so the author is given to screen
 // readers; a staff message has the staff author and no "Gợi ý, cần kiểm tra" label (it is not an AI suggestion).
+// CHAT-SYSTEM-TEXT (A-93): a fixed backend sentence is the system line of the F3 artboard, not an AI suggestion.
 function MessageRow({ message }: { message: Message }) {
   const time = message.sentAt ? formatDateTime(message.sentAt) : undefined;
+  if (message.kind === 'SYSTEM') {
+    return (
+      <ChatMessage role="system">
+        <span className="ap-visually-hidden">Thông báo gửi khách: </span>
+        <span style={{ overflowWrap: 'anywhere' }}>{message.text}</span>
+      </ChatMessage>
+    );
+  }
   if (message.direction === 'CUSTOMER') {
     return (
       <ChatMessage role="user" time={time}>

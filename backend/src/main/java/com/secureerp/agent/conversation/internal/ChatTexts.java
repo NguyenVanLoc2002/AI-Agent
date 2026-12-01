@@ -18,4 +18,26 @@ final class ChatTexts {
 
     private ChatTexts() {
     }
+
+    /**
+     * CHAT-SYSTEM-TEXT (A-93, security review L-1): the only texts that may be stored as a SYSTEM bot message. A
+     * notice takes one of these, never a {@code String}, so no model, tool, customer or staff text can become one
+     * by a later change without a compile error.
+     */
+    enum Notice {
+        HANDED_OFF(ChatTexts.HANDED_OFF),
+        WAITING_FOR_STAFF(ChatTexts.WAITING_FOR_STAFF),
+        WITH_STAFF(ChatTexts.WITH_STAFF),
+        VIN_AGAIN(ChatTexts.VIN_AGAIN);
+
+        private final String text;
+
+        Notice(String text) {
+            this.text = text;
+        }
+
+        String text() {
+            return text;
+        }
+    }
 }

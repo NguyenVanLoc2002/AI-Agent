@@ -1,5 +1,6 @@
 package com.secureerp.agent.conversation.internal;
 
+import com.secureerp.agent.conversation.Chat.MessageKind;
 import com.secureerp.agent.identity.PrincipalId;
 import com.secureerp.agent.identity.Team;
 import com.secureerp.agent.platform.ConversationId;
@@ -51,11 +52,12 @@ class ConversationStore {
     }
 
     /** A previous turn found by its client event ID; {@code botText} is empty while the turn runs. */
-    record PreviousTurn(UUID turnId, Instant startedAt, Optional<String> botText, boolean handedOff) {
+    record PreviousTurn(UUID turnId, Instant startedAt, Optional<String> botText, MessageKind botKind,
+            boolean handedOff) {
     }
 
-    /** {@code sentAt} is the row's {@code created_at} (UTC). */
-    record StoredMessage(Direction direction, String text, Instant sentAt) {
+    /** {@code sentAt} is the row's {@code created_at} (UTC); {@code kind} as stored (V21, A-93). */
+    record StoredMessage(Direction direction, MessageKind kind, String text, Instant sentAt) {
     }
 
     /** Limits checked at admission (ConversationProperties). */
@@ -173,11 +175,11 @@ class ConversationStore {
     }
 
     Optional<PreviousTurn> findTurn(ConversationId id, UUID clientEventId) {
-        return jdbc.query("select c.turn_id, c.created_at, b.text, b.handed_off from message c left join message b "
-                                + "on b.turn_id = c.turn_id and b.direction = 'BOT' "
+        return jdbc.query("select c.turn_id, c.created_at, b.text, b.handed_off, b.kind from message c "
+                                + "left join message b on b.turn_id = c.turn_id and b.direction = 'BOT' "
                                 + "where c.conversation_id = ? and c.client_event_id = ? and c.direction = 'CUSTOMER'",
                         (rs, row) -> new PreviousTurn(rs.getObject(1, UUID.class), rs.getTimestamp(2).toInstant(),
-                                Optional.ofNullable(rs.getString(3)), rs.getBoolean(4)),
+                                Optional.ofNullable(rs.getString(3)), kind(rs.getString(5)), rs.getBoolean(4)),
                         id.value(), clientEventId)
                 .stream().findFirst();
     }
@@ -290,11 +292,33 @@ class ConversationStore {
         NOT_ACTIVE
     }
 
-    /** Stores the turn's reply once (unique (turn, direction)); a second write for the same turn is ignored. */
-    void insertBot(ConversationId id, UUID turnId, String text, boolean handedOff) {
-        jdbc.update("insert into message (conversation_id, turn_id, direction, text, handed_off, created_at) "
-                        + "values (?, ?, 'BOT', ?, ?, ?) on conflict (turn_id, direction) do nothing",
-                id.value(), turnId, text, handedOff, Timestamp.from(clock.instant()));
+    /** Stores a validated model answer as the turn's reply: always TEXT, never handed off (A-93). */
+    void insertAnswer(ConversationId id, UUID turnId, String text) {
+        insertBot(id, turnId, MessageKind.TEXT, text, false);
+    }
+
+    /**
+     * Stores a fixed backend sentence as the turn's reply: SYSTEM (A-93). Only a {@link ChatTexts.Notice} can be
+     * a SYSTEM row, so no other text can be stored as one (security review L-1).
+     */
+    void insertNotice(ConversationId id, UUID turnId, ChatTexts.Notice notice, boolean handedOff) {
+        insertBot(id, turnId, MessageKind.SYSTEM, notice.text(), handedOff);
+    }
+
+    /**
+     * Stores the turn's reply once (unique (turn, direction)); a second write for the same turn is ignored. The
+     * kind comes from the caller's code path (fixed sentence or model answer), never from the text (A-93).
+     */
+    private void insertBot(ConversationId id, UUID turnId, MessageKind kind, String text, boolean handedOff) {
+        jdbc.update("insert into message (conversation_id, turn_id, direction, kind, text, handed_off, created_at) "
+                        + "values (?, ?, 'BOT', ?, ?, ?, ?) on conflict (turn_id, direction) do nothing",
+                id.value(), turnId, Objects.requireNonNull(kind, "kind").name(), text, handedOff,
+                Timestamp.from(clock.instant()));
+    }
+
+    /** A running turn has no bot row yet (null kind, empty text): TEXT, never shown. */
+    private static MessageKind kind(String stored) {
+        return stored == null ? MessageKind.TEXT : MessageKind.valueOf(stored);
     }
 
     /**
@@ -314,10 +338,11 @@ class ConversationStore {
      * holding the conversation (both callers check their own access first).
      */
     List<StoredMessage> messages(ConversationId id, int limit) {
-        List<StoredMessage> newestFirst = jdbc.query("select direction, text, created_at from message where conversation_id = ? "
-                        + "and direction in ('CUSTOMER', 'BOT', 'STAFF') order by message_id desc limit ?",
-                (rs, row) -> new StoredMessage(Direction.valueOf(rs.getString(1)), rs.getString(2),
-                        rs.getTimestamp(3).toInstant()), id.value(), limit);
+        List<StoredMessage> newestFirst = jdbc.query("select direction, kind, text, created_at from message "
+                        + "where conversation_id = ? and direction in ('CUSTOMER', 'BOT', 'STAFF') "
+                        + "order by message_id desc limit ?",
+                (rs, row) -> new StoredMessage(Direction.valueOf(rs.getString(1)), kind(rs.getString(2)),
+                        rs.getString(3), rs.getTimestamp(4).toInstant()), id.value(), limit);
         return newestFirst.reversed();
     }
 }
