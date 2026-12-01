@@ -22,7 +22,8 @@ const card = (version = 1, token = TOKEN_1) => ({
   notes: ['Giá chưa gồm VAT', 'Báo giá theo mã phụ tùng; vui lòng kiểm tra phụ tùng phù hợp với xe trước khi đặt hàng'],
 });
 const turn = (extra: Record<string, unknown> = {}) => json(200, { turnId: 't', reply: 'Đây là báo giá cho bạn.', handedOff: false, duplicate: false, quoteCard: null, ...extra });
-const message = (direction: string, text: string, sentAt = '2020-01-02T08:00:00Z') => ({ direction, text, sentAt });
+const message = (direction: string, text: string, sentAt = '2020-01-02T08:00:00Z', kind = 'TEXT') => ({ direction, kind, text, sentAt });
+const HANDED_OFF = 'Yêu cầu của bạn đã được chuyển cho nhân viên tư vấn. Nhân viên sẽ phản hồi bạn sớm.';
 
 function setup(routes: Record<string, Handler>, { remembered = false, linked = true } = {}) {
   if (remembered) window.sessionStorage.setItem('apas.chat.conversation', CONV);
@@ -423,6 +424,59 @@ describe('CustomerChatPage · quote card (CH-01) and confirmation (CH-03)', () =
 
 // UX review of EP-10b (2026-11-25): M1, M2, L5.
 describe('CustomerChatPage · accessibility fixes', () => {
+  // CHAT-SYSTEM-TEXT (A-93): the backend's fixed sentence is a system line; the same words from the model stay the AI's.
+  it('shows a system message as a system line and a model answer with the same words as the AI', async () => {
+    const { view } = setup({
+      [`GET ${STATE}`]: () => json(200, { state: 'WAITING_STAFF' }),
+      [`GET ${MESSAGES}`]: () => json(200, [message('CUSTOMER', 'Xin chào'), message('BOT', HANDED_OFF),
+        message('CUSTOMER', 'Cho tôi gặp nhân viên'), message('BOT', HANDED_OFF, undefined, 'SYSTEM')]),
+    }, { remembered: true });
+
+    const found = await screen.findAllByText(HANDED_OFF);
+    expect(found).toHaveLength(2);
+    const [model, system] = found as [HTMLElement, HTMLElement];
+    expect(system.parentElement).toHaveTextContent(new RegExp(`^Thông báo: ${HANDED_OFF.replace(/\./g, '\\.')}$`));
+    expect(system.parentElement).not.toHaveTextContent(/Trợ lý AI|Gợi ý, cần kiểm tra|08:00/);
+    expect(model.closest('li')).toHaveTextContent(/Trợ lý AI/);
+    expect(screen.getAllByText('Thông báo:')).toHaveLength(1);
+    expect(await axeViolations(view.container)).toEqual([]);
+  });
+
+  it('shows the turn reply with its kind when the history cannot be read again', async () => {
+    const { backend, user } = setup({ [`POST ${MESSAGES}`]: () => turn({ reply: HANDED_OFF, replyKind: 'SYSTEM', handedOff: true }) });
+    await screen.findByLabelText('Nội dung tin nhắn');
+    backend.set(`GET ${MESSAGES}`, () => networkFailure());
+    await sendText(user, 'Cho tôi gặp nhân viên');
+
+    const reply = await screen.findByText(HANDED_OFF);
+    expect(reply.parentElement).toHaveTextContent(/^Thông báo: /);
+    expect(reply.parentElement).not.toHaveTextContent(/Trợ lý AI/);
+  });
+
+  it('announces a new system message as a notice, not as the AI', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const { backend } = setup({
+      [`GET ${STATE}`]: () => json(200, { state: 'STAFF' }),
+      [`GET ${MESSAGES}`]: () => json(200, [message('CUSTOMER', 'Khoảng bao lâu?')]),
+    }, { remembered: true });
+    await screen.findByText('Khoảng bao lâu?');
+
+    backend.set(`GET ${MESSAGES}`, () => json(200, [message('CUSTOMER', 'Khoảng bao lâu?'), message('CUSTOMER', 'Còn đó không?'),
+      message('BOT', 'Nhân viên tư vấn đã nhận được tin nhắn của bạn.', undefined, 'SYSTEM')]));
+    await act(async () => { await vi.advanceTimersByTimeAsync(STAFF_POLL_MS); });
+    const status = await screen.findByText('Thông báo: Nhân viên tư vấn đã nhận được tin nhắn của bạn.');
+    expect(screen.queryByText(/^Trợ lý AI: /)).not.toBeInTheDocument();
+
+    // UX review M1: the same sentence again must change the live region, or a screen reader stays silent.
+    const first = status.textContent;
+    backend.set(`GET ${MESSAGES}`, () => json(200, [message('CUSTOMER', 'Khoảng bao lâu?'), message('CUSTOMER', 'Còn đó không?'),
+      message('BOT', 'Nhân viên tư vấn đã nhận được tin nhắn của bạn.', undefined, 'SYSTEM'), message('CUSTOMER', 'Alo?'),
+      message('BOT', 'Nhân viên tư vấn đã nhận được tin nhắn của bạn.', undefined, 'SYSTEM')]));
+    await act(async () => { await vi.advanceTimersByTimeAsync(STAFF_POLL_MS); });
+    await waitFor(() => expect(status.textContent).not.toBe(first));
+    expect(status).toHaveTextContent('Thông báo: Nhân viên tư vấn đã nhận được tin nhắn của bạn.');
+  });
+
   it('announces a new staff message once, not the whole list (M1)', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     const { backend } = setup({

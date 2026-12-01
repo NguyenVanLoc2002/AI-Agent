@@ -42,6 +42,17 @@ describe('decodeTurn', () => {
   it('fails closed on a turn without its flags', () => {
     expect(() => decodeTurn({ reply: 'Xin chào' })).toThrow();
   });
+
+  // CHAT-SYSTEM-TEXT (A-93)
+  it('keeps the reply kind; a turn without one is TEXT, an unknown one is unreadable', () => {
+    const base = { turnId: 't', reply: 'Xin chào', handedOff: true, duplicate: false, quoteCard: null };
+    expect(decodeTurn({ ...base, replyKind: 'SYSTEM' }).replyKind).toBe('SYSTEM');
+    expect(decodeTurn({ ...base, replyKind: 'TEXT' }).replyKind).toBe('TEXT');
+    expect(decodeTurn(base).replyKind).toBe('TEXT');
+    for (const replyKind of ['NOTICE', 'system', null, 1]) {
+      expect(() => decodeTurn({ ...base, replyKind })).toThrow();
+    }
+  });
 });
 
 describe('decodeOverview and decodeConfirmation', () => {
@@ -59,6 +70,21 @@ describe('decodeMessages', () => {
   it('refuses an unknown author and a body that is not a list', () => {
     expect(() => decodeMessages([{ direction: 'ADMIN', text: 'x' }])).toThrow();
     expect(() => decodeMessages({ messages: [] })).toThrow();
+  });
+
+  // CHAT-SYSTEM-TEXT (A-93)
+  it('keeps the kind of each message; a message without one is TEXT', () => {
+    expect(decodeMessages([
+      { direction: 'BOT', kind: 'SYSTEM', text: 'a' }, { direction: 'BOT', kind: 'TEXT', text: 'b' }, { direction: 'STAFF', text: 'c' },
+    ]).map((m) => m.kind)).toEqual(['SYSTEM', 'TEXT', 'TEXT']);
+  });
+
+  it('refuses an unknown kind and a system message that is not the bot’s', () => {
+    for (const kind of ['NOTICE', 'system', null]) {
+      expect(() => decodeMessages([{ direction: 'BOT', kind, text: 'x' }])).toThrow();
+    }
+    expect(() => decodeMessages([{ direction: 'CUSTOMER', kind: 'SYSTEM', text: 'x' }])).toThrow();
+    expect(() => decodeMessages([{ direction: 'STAFF', kind: 'SYSTEM', text: 'x' }])).toThrow();
   });
 });
 

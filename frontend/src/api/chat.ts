@@ -13,14 +13,22 @@ export const TURN_TIMEOUT_MS = 90_000;
 export type Direction = 'CUSTOMER' | 'BOT' | 'STAFF';
 export type CustomerState = 'BOT' | 'WAITING_STAFF' | 'STAFF';
 
+/**
+ * CHAT-SYSTEM-TEXT (A-93): SYSTEM is one of the backend's fixed sentences (handed off, waiting for staff, with
+ * staff, VIN prompt), set by the server; TEXT is anything else, every model answer included.
+ */
+export type MessageKind = 'TEXT' | 'SYSTEM';
+
 export interface ChatMessage {
   direction: Direction;
+  kind: MessageKind;
   text: string;
   sentAt: Date | null;
 }
 
 export interface Turn {
   reply: string;
+  replyKind: MessageKind;
   handedOff: boolean;
   duplicate: boolean;
   card: QuoteCard | null;
@@ -30,6 +38,16 @@ export interface Turn {
 
 const DIRECTIONS: readonly string[] = ['CUSTOMER', 'BOT', 'STAFF'];
 const STATES: readonly string[] = ['BOT', 'WAITING_STAFF', 'STAFF'];
+
+/**
+ * A missing kind is TEXT (a backend before A-93, shown as before); an unknown kind is unreadable (fail closed:
+ * nothing is shown under a guessed kind).
+ */
+function decodeKind(value: unknown): MessageKind {
+  if (value === undefined) return 'TEXT';
+  if (value === 'TEXT' || value === 'SYSTEM') return value;
+  throw new ApiError('invalid-response');
+}
 
 export async function createConversation(): Promise<string> {
   const value = await request('/api/demo/conversations', { method: 'POST' });
@@ -53,7 +71,10 @@ export function decodeTurn(value: unknown): Turn {
       cardUnreadable = true;
     }
   }
-  return { reply: value.reply, handedOff: value.handedOff, duplicate: value.duplicate, card, cardUnreadable };
+  return {
+    reply: value.reply, replyKind: decodeKind(value.replyKind), handedOff: value.handedOff, duplicate: value.duplicate,
+    card, cardUnreadable,
+  };
 }
 
 export async function postMessage(conversationId: string, clientEventId: string, text: string): Promise<Turn> {
@@ -63,15 +84,23 @@ export async function postMessage(conversationId: string, clientEventId: string,
   }));
 }
 
-/** Fails closed on an unknown direction: no message is shown under a guessed author. */
+/**
+ * Fails closed on an unknown direction or kind: no message is shown under a guessed author. Only a bot row can be
+ * a system message (V21), so SYSTEM on a customer or staff row is unreadable too.
+ */
 export function decodeMessages(value: unknown): ChatMessage[] {
   if (!Array.isArray(value) || value.length > 1000) throw new ApiError('invalid-response');
   return value.map((item) => {
     if (!isRecord(item) || typeof item.direction !== 'string' || !DIRECTIONS.includes(item.direction) || typeof item.text !== 'string') {
       throw new ApiError('invalid-response');
     }
+    const kind = decodeKind(item.kind);
+    if (kind === 'SYSTEM' && item.direction !== 'BOT') throw new ApiError('invalid-response');
     const sentAt = typeof item.sentAt === 'string' ? new Date(item.sentAt) : null;
-    return { direction: item.direction as Direction, text: item.text, sentAt: sentAt && !Number.isNaN(sentAt.getTime()) ? sentAt : null };
+    return {
+      direction: item.direction as Direction, kind, text: item.text,
+      sentAt: sentAt && !Number.isNaN(sentAt.getTime()) ? sentAt : null,
+    };
   });
 }
 

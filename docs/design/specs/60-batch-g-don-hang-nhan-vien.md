@@ -2,7 +2,7 @@
 
 Cập nhật 01/12/2026. Thiết kế trên canvas Design trong Claude "AutoParts – Batch G" (artifact riêng của chủ dự án; Claude Design bản riêng đã chuyển vào Claude), dùng AutoParts Agent Design System bản `1795426540-5cc3`, chép từ canvas batch F nên giống hệt F2–F6. Bản sao trong repo: `docs/design/prototypes/G*.dc.html` (trong bản sao, `Main.dc.html` của canvas đổi tên thành `G1-Awaiting.dc.html` và hai chỗ trỏ tới nó được sửa theo).
 
-**Trạng thái:** có trên canvas; chưa chạy thử trong trình duyệt; **đã phê duyệt 01/12/2026** (chủ dự án, "theo đề xuất", A-93). Căn cứ: brief `docs/ui-implementation/design-briefs/P0-T05-batch-g-staff-orders.md` (Q1A–Q4A, FE-UI-D30..D33) và năm đề xuất thêm FE-UI-D34..D38. Là DESIGN PROPOSAL: không thay ADR, `docs/contracts/` hay `docs/security/RBAC_MATRIX.md`.
+**Trạng thái:** có trên canvas; chưa chạy thử trong trình duyệt; **đã phê duyệt 01/12/2026** (chủ dự án, "theo đề xuất", A-94). Căn cứ: brief `docs/ui-implementation/design-briefs/P0-T05-batch-g-staff-orders.md` (Q1A–Q4A, FE-UI-D30..D33) và năm đề xuất thêm FE-UI-D34..D38. Là DESIGN PROPOSAL: không thay ADR, `docs/contracts/` hay `docs/security/RBAC_MATRIX.md`.
 
 ## Phạm vi và căn cứ
 

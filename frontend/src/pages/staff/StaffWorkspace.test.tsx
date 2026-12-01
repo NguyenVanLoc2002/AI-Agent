@@ -27,12 +27,14 @@ const STAFF_QUOTE = {
   lines: [{ sku: 'SKU-BRK-PAD-A', quantity: 2, unitPrice: '1290000', lineTotal: '2580000' }], notes: ['Giá chưa gồm VAT'],
 };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
-const message = (direction: string, text: string) => ({ direction, text, sentAt: '2020-01-02T08:01:00Z' });
+const message = (direction: string, text: string, kind = 'TEXT') => ({ direction, kind, text, sentAt: '2020-01-02T08:01:00Z' });
 
 function setup(routes: Record<string, Handler>) {
   const backend = fakeBackend({
     [`GET ${LIST}`]: () => json(200, INBOX),
-    [`GET ${MESSAGES}`]: () => json(200, [message('CUSTOMER', 'Cho tôi giá tốt hơn nếu lấy 50 bộ'), message('BOT', 'Yêu cầu của bạn đã được chuyển cho nhân viên tư vấn.'), message('CUSTOMER', '[tin nhắn đã bị chặn]')]),
+    [`GET ${MESSAGES}`]: () => json(200, [message('CUSTOMER', 'Báo giá má phanh'), message('BOT', 'Bạn cần bao nhiêu bộ?'),
+      message('CUSTOMER', 'Cho tôi giá tốt hơn nếu lấy 50 bộ'), message('BOT', 'Yêu cầu của bạn đã được chuyển cho nhân viên tư vấn.', 'SYSTEM'),
+      message('CUSTOMER', '[tin nhắn đã bị chặn]')]),
     [`GET ${QUOTE}`]: () => json(200, STAFF_QUOTE),
     ...routes,
   });
@@ -177,8 +179,13 @@ describe('F3 · held conversation', () => {
 
     expect(await screen.findByText('Cho tôi giá tốt hơn nếu lấy 50 bộ')).toBeInTheDocument();
     const list = screen.getByRole('list', { name: 'Tin nhắn' });
-    expect(within(list).getAllByText(/^Khách hàng:/)).toHaveLength(2);
+    expect(within(list).getAllByText(/^Khách hàng:/)).toHaveLength(3);
+    // CHAT-SYSTEM-TEXT (A-93): the model answer is the AI's; the fixed handoff sentence is a system line, not the AI's.
     expect(within(list).getByText('Trợ lý AI')).toBeInTheDocument();
+    const system = within(list).getByText('Yêu cầu của bạn đã được chuyển cho nhân viên tư vấn.').parentElement;
+    expect(system).toHaveTextContent(/^Thông báo gửi khách: Yêu cầu của bạn đã được chuyển cho nhân viên tư vấn\.$/);
+    expect(system).not.toHaveTextContent(/Trợ lý AI|Gợi ý, cần kiểm tra/);
+    expect(within(list).getAllByText('Thông báo gửi khách:')).toHaveLength(1);
     expect(screen.getByText('[tin nhắn đã bị chặn]')).toBeInTheDocument();
     expect(screen.getByText('Lý do: Khách yêu cầu nhân viên')).toBeInTheDocument();
     expect(screen.getByText('Trợ lý AI đang tạm dừng')).toBeInTheDocument();
@@ -362,7 +369,7 @@ describe('EP-10c review fixes', () => {
     await user.click(screen.getByRole('button', { name: 'Tải tin mới' }));
     expect(await screen.findByText('Chưa có tin mới.')).toBeInTheDocument();
 
-    backend.set(`GET ${MESSAGES}`, () => json(200, [message('CUSTOMER', 'a'), message('BOT', 'b'), message('CUSTOMER', 'c'), message('CUSTOMER', 'Còn đó không?')]));
+    backend.set(`GET ${MESSAGES}`, () => json(200, [message('CUSTOMER', 'a'), message('BOT', 'b'), message('CUSTOMER', 'c'), message('BOT', 'd', 'SYSTEM'), message('CUSTOMER', 'e'), message('CUSTOMER', 'Còn đó không?')]));
     await user.click(screen.getByRole('button', { name: 'Tải tin mới' }));
     expect(await screen.findByText('Có 1 tin mới.')).toBeInTheDocument();
   });

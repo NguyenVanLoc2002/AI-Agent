@@ -1,7 +1,7 @@
 # P4 · Đơn hàng của nhân viên (EP-10e) — READY
 
 > DESIGN PROPOSAL · nhánh dự kiến `feat/EP-10e-staff-orders` · backlog EP-10e (A-69 4A).
-> **Cổng:** đã mở 2026-12-01: thiết kế batch G được duyệt (`docs/design/specs/60-batch-g-don-hang-nhan-vien.md`, A-93). Trước đó: Batch D (D1–D4) lệch UX-03 (SALES không tạo đơn), UX-08 (không "tạo lại cùng khóa"), UX-10 (không đọc duyệt từ ERP). Không bắt đầu code trước khi có thiết kế batch G được duyệt (QĐ 6).
+> **Cổng:** đã mở 2026-12-01: thiết kế batch G được duyệt (`docs/design/specs/60-batch-g-don-hang-nhan-vien.md`, A-94). Trước đó: Batch D (D1–D4) lệch UX-03 (SALES không tạo đơn), UX-08 (không "tạo lại cùng khóa"), UX-10 (không đọc duyệt từ ERP). Không bắt đầu code trước khi có thiết kế batch G được duyệt (QĐ 6).
 
 ## Scope
 Hai danh sách cho SALES của team khách, đúng các API đã có và đã test (`StaffDecisionIT`, đối soát A-41):

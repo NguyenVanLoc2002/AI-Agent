@@ -12,7 +12,7 @@ Ký hiệu: `[ ]` chưa làm · `[~]` đang làm · `[x]` xong (VERIFIED) · `[!
 | P2 App Layout | XONG (duyệt + commit) | 2026-11-26 | 2026-11-26 | `evidence/P2-quality-gate.md`, A-84 |
 | FE-REACT19 (trước P3) | XONG (PR #70 merged) | 2026-11-26 | 2026-11-26 | `evidence/FE-REACT19.md`, A-85 |
 | P3 Batch F vào khung | XONG (duyệt + commit) | 2026-11-26 | 2026-11-27 | `evidence/P3-quality-gate.md`, A-87 |
-| P4 Đơn hàng NV (EP-10e) | READY (thiết kế duyệt 2026-12-01) | — | — | `docs/design/specs/60-batch-g-don-hang-nhan-vien.md`, A-93 |
+| P4 Đơn hàng NV (EP-10e) | READY (thiết kế duyệt 2026-12-01) | — | — | `docs/design/specs/60-batch-g-don-hang-nhan-vien.md`, A-94 |
 | P5 Batch A–E | BLOCKED (UX-xx, contract) | — | — | — |
 | P6 Chất lượng | Liên tục | — | — | — |
 | W-BIZ Xung đột A–E | Chờ quyết định chủ dự án | 2026-11-26 | — | `CONFLICT_RESOLUTION_MATRIX.md` |
@@ -73,7 +73,7 @@ Ký hiệu: `[ ]` chưa làm · `[~]` đang làm · `[x]` xong (VERIFIED) · `[!
 - [x] Chủ dự án duyệt quality gate P3 (2026-11-27, "theo đề xuất")
 
 ## P4 · Đơn hàng NV (GATED)
-- [x] P4-T00 Thiết kế batch G được duyệt 2026-12-01 (A-93, FE-UI-D34..D38): `docs/design/specs/60-batch-g-don-hang-nhan-vien.md`, `docs/design/prototypes/G*.dc.html`
+- [x] P4-T00 Thiết kế batch G được duyệt 2026-12-01 (A-94, FE-UI-D34..D38): `docs/design/specs/60-batch-g-don-hang-nhan-vien.md`, `docs/design/prototypes/G*.dc.html`
 - [ ] P4-T01 Bảng trường API
 - [ ] P4-T02 `api/orders.ts` + decoder
 - [ ] P4-T03 Nhãn tiếng Việt

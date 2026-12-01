@@ -156,11 +156,11 @@ class ChatService implements Chat {
     private ChatTurn run(SessionIdentity identity, ConversationId id, AuthenticatedCustomerRef customer, UUID turnId,
             ConversationStore.Admission.Admitted admitted, String rawText, InboundSanitizer.Result sanitized) {
         if (admitted.status() == ConversationStore.Status.HANDOFF_PENDING) {
-            return reply(id, turnId, ChatTexts.WAITING_FOR_STAFF, true, null);
+            return notice(id, turnId, ChatTexts.Notice.WAITING_FOR_STAFF, true);
         }
         if (admitted.status() == ConversationStore.Status.HUMAN_ACTIVE) {
             // EP-08a: the message is stored for the staff member; the bot stays silent (no model call).
-            return reply(id, turnId, ChatTexts.WITH_STAFF, true, null);
+            return notice(id, turnId, ChatTexts.Notice.WITH_STAFF, true);
         }
         // DLP-OFF (A-51, owner 2026-11-23): a message the inbound sanitizer blocked hands off as DLP_INBOUND
         // whether the AI is on or off, so staff keep the DLP signal. It runs nothing either way (no VIN intake,
@@ -184,10 +184,10 @@ class ChatService implements Chat {
             case VinIntake.None none -> { }
             case VinIntake.Accepted accepted -> maskedVin = accepted.maskedVin();
             case VinIntake.Invalid invalid -> {
-                return reply(id, turnId, ChatTexts.VIN_AGAIN, false, null);
+                return notice(id, turnId, ChatTexts.Notice.VIN_AGAIN, false);
             }
             case VinIntake.Multiple multiple -> {
-                return reply(id, turnId, ChatTexts.VIN_AGAIN, false, null);
+                return notice(id, turnId, ChatTexts.Notice.VIN_AGAIN, false);
             }
             case VinIntake.Unavailable unavailable -> {
                 return handOff(identity, id, turnId, HandoffReason.CATALOG_UNAVAILABLE);
@@ -201,7 +201,7 @@ class ChatService implements Chat {
             case AgentReply.Handoff handoff -> handOff(identity, id, turnId, reason(handoff.reason()));
             case AgentReply.Answer text -> {
                 if (text.issuedQuoteHandle().isEmpty()) {
-                    yield reply(id, turnId, text.text(), false, null);
+                    yield answer(id, turnId, text.text(), null);
                 }
                 Optional<QuoteCard> card = quoteCards.render(text.issuedQuoteHandle().get(), id, customer);
                 if (card.isEmpty()) {
@@ -209,7 +209,7 @@ class ChatService implements Chat {
                     log.warn("conversation.turn quote_card_not_rendered");
                     yield handOff(identity, id, turnId, HandoffReason.QUOTE_NOT_ISSUED);
                 }
-                yield reply(id, turnId, text.text(), false, card.get());
+                yield answer(id, turnId, text.text(), card.get());
             }
         };
     }
@@ -241,7 +241,7 @@ class ChatService implements Chat {
 
     /** One view of a stored message for the customer and the staff reads (A-61: UTC, whole seconds). */
     static Chat.ChatMessage view(ConversationStore.StoredMessage message) {
-        return new Chat.ChatMessage(message.direction().name(), message.text(),
+        return new Chat.ChatMessage(message.direction().name(), message.kind(), message.text(),
                 message.sentAt().truncatedTo(ChronoUnit.SECONDS));
     }
 
@@ -278,14 +278,14 @@ class ChatService implements Chat {
      */
     private ChatTurn replay(SessionIdentity identity, ConversationId id, ConversationStore.PreviousTurn turn) {
         if (turn.botText().isPresent()) {
-            return new ChatTurn(turn.turnId(), turn.botText().get(), turn.handedOff(), true, null);
+            return new ChatTurn(turn.turnId(), turn.botText().get(), turn.botKind(), turn.handedOff(), true, null);
         }
         if (turn.startedAt().isAfter(clock.instant().minus(properties.turnTimeout()))) {
             throw new ApplicationException(ErrorCode.CONFLICT);
         }
         log.warn("conversation.turn abandoned_turn_completed");
         ChatTurn completed = handOff(identity, id, turn.turnId(), HandoffReason.PROVIDER_ERROR);
-        return new ChatTurn(completed.turnId(), completed.reply(), true, true, null);
+        return new ChatTurn(completed.turnId(), completed.reply(), completed.replyKind(), true, true, null);
     }
 
     /** Fail closed like the gateway: a switch that throws (against its contract) is off (reviews L2). */
@@ -306,12 +306,22 @@ class ChatService implements Chat {
             handoffs.open(id, reason, store.teamOf(id).or(identity::team).orElse(null));
             store.markHandoffPending(identity.principal(), id);
         });
-        return reply(id, turnId, ChatTexts.HANDED_OFF, true, null);
+        return notice(id, turnId, ChatTexts.Notice.HANDED_OFF, true);
     }
 
-    private ChatTurn reply(ConversationId id, UUID turnId, String text, boolean handedOff, QuoteCard card) {
-        store.insertBot(id, turnId, text, handedOff);
-        return new ChatTurn(turnId, text, handedOff, false, card);
+    /**
+     * A fixed backend sentence: stored and answered as SYSTEM (CHAT-SYSTEM-TEXT, A-93). It takes a
+     * {@link ChatTexts.Notice}, never a {@code String} (security review L-1).
+     */
+    private ChatTurn notice(ConversationId id, UUID turnId, ChatTexts.Notice notice, boolean handedOff) {
+        store.insertNotice(id, turnId, notice, handedOff);
+        return new ChatTurn(turnId, notice.text(), Chat.MessageKind.SYSTEM, handedOff, false, null);
+    }
+
+    /** A validated model answer: always TEXT, whatever it says, so it can never pose as a system notice (A-93). */
+    private ChatTurn answer(ConversationId id, UUID turnId, String modelText, QuoteCard card) {
+        store.insertAnswer(id, turnId, modelText);
+        return new ChatTurn(turnId, modelText, Chat.MessageKind.TEXT, false, false, card);
     }
 
     static HandoffReason reason(AgentReply.Reason reason) {
