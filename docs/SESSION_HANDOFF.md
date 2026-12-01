@@ -1,6 +1,13 @@
 # Session handoff — AutoParts Agent Sandbox (APAS)
 
-## Current: OUTPUT-ORDER-CLAIM-CROSS-TURN a quote from an earlier turn makes the order-claim check strict, 2026-12-01 — PR #82 open
+## Current: A-96 approval recorded, milestone A chosen, 2026-12-01
+- Branch `docs/A-96-approval` from `main` `8af10c1` (PR #81 EP-10e merged; PR #82 OUTPUT-ORDER-CLAIM-CROSS-TURN, A-97, merged meanwhile). Docs only.
+- Owner 2026-12-01: A-96 "theo đề xuất" (FE-UI-D39..D42 approved, copy beyond the spec kept). Status rows updated: DECISIONS_REQUIRED A-96 DECIDED, DECISIONS D39–D42, PROGRESS P4, SCREEN_INVENTORY G1/G2, P4 phase, IMPLEMENTATION_PLAN EP-10e and FE-UI-P4.
+- Owner 2026-12-01 picked milestone A (PoC demo complete, gate G3) as the near target: (1) this record; (2) FE-E2E-ORDERS (needs `APAS_DEMO_PASSWORD`); (3) SEC06-WALLCLOCK; (4) FE-SHELL-FLAKY; (5) optional SEC-05 seven-day logs; then ACC-01 re-run with qa-gatekeeper. SEC03-F2 and image OCR stay known limits (need a real ERP, D-01). Batches A–E (milestone B) wait for UX/UC/contract decisions; G4–G5 (milestone C) wait for D-01..D-11.
+- Tests: none (docs only). Rollback: revert the commit.
+- Next: owner pushes and opens the PR; FE-SHELL-FLAKY on its own branch.
+
+## Previous: OUTPUT-ORDER-CLAIM-CROSS-TURN a quote from an earlier turn makes the order-claim check strict, 2026-12-01 — merged (PR #82)
 - Branch `fix/OUTPUT-ORDER-CLAIM-CROSS-TURN` from `main` `3d55c29` (MUTATION-RERUN PR #80 merged). Owner 2026-12-01 ("theo đề xuất" = 1A–4A): DECISIONS_REQUIRED A-97 (written as A-96; the open EP-10e branch in `AI-Agent-orders` uses A-96).
 - Change (backend only): migration `V22__conversation_quote_issued.sql`; `ConversationStore` (`markQuoteIssued`, flag read in `admit`), `ChatService` (record on an issued quote, also before a handoff), `AgentReply.Handoff.quoteIssued`, `AgentTurn.quoteIssuedEarlier`, `DefaultAgent` (orderContext, every handoff exit reports an issued quote). Tests: `DefaultAgentTest`, `ChatServiceTest`, new `OrderClaimCrossTurnIT` (4), `ApplicationBootstrapIT` (V22). Mutations: `docs/security/mutations/a97_cross_turn.py` (14/14 red), runner `IT_TESTS`.
 - Tests (VERIFIED 2026-12-01): `cd backend && ./mvnw -B clean verify` exit 0, 07:46–07:50 UTC (surefire 2590, failsafe 339 with 1 skipped pre-existing SEC03-F2, sec05-artifact-scan 1); mutations 14/14 red (control 67), source restored.
