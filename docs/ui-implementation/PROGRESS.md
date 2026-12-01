@@ -12,7 +12,7 @@ Ký hiệu: `[ ]` chưa làm · `[~]` đang làm · `[x]` xong (VERIFIED) · `[!
 | P2 App Layout | XONG (duyệt + commit) | 2026-11-26 | 2026-11-26 | `evidence/P2-quality-gate.md`, A-84 |
 | FE-REACT19 (trước P3) | XONG (PR #70 merged) | 2026-11-26 | 2026-11-26 | `evidence/FE-REACT19.md`, A-85 |
 | P3 Batch F vào khung | XONG (duyệt + commit) | 2026-11-26 | 2026-11-27 | `evidence/P3-quality-gate.md`, A-87 |
-| P4 Đơn hàng NV (EP-10e) | XONG, chờ duyệt (A-96) | 2026-12-01 | 2026-12-01 | `docs/design/specs/60-batch-g-don-hang-nhan-vien.md`, A-94, A-96 |
+| P4 Đơn hàng NV (EP-10e) | XONG (duyệt 2026-12-01, PR #81, A-96) | 2026-12-01 | 2026-12-01 | `docs/design/specs/60-batch-g-don-hang-nhan-vien.md`, A-94, A-96 |
 | P5 Batch A–E | BLOCKED (UX-xx, contract) | — | — | — |
 | P6 Chất lượng | Liên tục | — | — | — |
 | W-BIZ Xung đột A–E | Chờ quyết định chủ dự án | 2026-11-26 | — | `CONFLICT_RESOLUTION_MATRIX.md` |
@@ -82,6 +82,7 @@ Ký hiệu: `[ ]` chưa làm · `[~]` đang làm · `[x]` xong (VERIFIED) · `[!
 - [x] P4-T06 Mock theo contract (`src/mocks/backend.ts`, kiểm bằng decoder)
 - [~] P4-T07 E2E: `e2e:shell` (mock, 1440 + 1024) có; với backend thật NOT RUN (thiếu `APAS_DEMO_PASSWORD`) → §2a FE-E2E-ORDERS
 - [x] P4-T08 backlog, README (TRACEABILITY trỏ sang IMPLEMENTATION_PLAN §3–§4)
+- [x] Chủ dự án duyệt P4 (2026-12-01, "theo đề xuất": D39–D42, giữ câu chữ ngoài spec)
 
 ## W-BIZ · Xung đột A–E (song song)
 - [x] W-BIZ-T01 Nhóm 0: UX-16, UX-07, UX-18, UX-05 (A-81)

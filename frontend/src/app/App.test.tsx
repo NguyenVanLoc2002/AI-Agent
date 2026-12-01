@@ -64,7 +64,7 @@ describe('App', () => {
 
     expect(await screen.findByText('Tài khoản hoặc mật khẩu không đúng')).toBeInTheDocument();
     expect(screen.getByLabelText(/Mật khẩu/)).toHaveValue('');
-    expect(screen.getByRole('alert').parentElement).toHaveFocus();
+    await waitFor(() => expect(screen.getByRole('alert').parentElement).toHaveFocus());
   });
 
   it('gives a customer the chat without the staff sidebar and never calls the operator API', async () => {

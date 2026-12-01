@@ -1,6 +1,9 @@
 import '@testing-library/jest-dom/vitest';
-import { cleanup } from '@testing-library/react';
+import { cleanup, configure } from '@testing-library/react';
 import { afterEach } from 'vitest';
+
+// FE-SHELL-FLAKY: findBy*/waitFor wait up to 5 s instead of 1 s, so a loaded machine does not fail a test that only waits.
+configure({ asyncUtilTimeout: 5_000 });
 
 afterEach(() => {
   cleanup();

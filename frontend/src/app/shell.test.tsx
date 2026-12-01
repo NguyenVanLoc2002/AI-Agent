@@ -128,7 +128,9 @@ describe('role shell', () => {
   it('focuses the heading when the shell appears; the skip link moves focus to main without changing the address', async () => {
     const { user } = start('OPS');
     // Focus was on <body> when the shell appeared: it goes to the page heading (WCAG 2.4.3).
-    expect(await screen.findByRole('heading', { level: 1, name: H1.OPS })).toHaveFocus();
+    // The focus move runs in an effect after the heading is in the DOM: wait for it, not for the heading alone (FE-SHELL-FLAKY).
+    const heading = await screen.findByRole('heading', { level: 1, name: H1.OPS });
+    await waitFor(() => expect(heading).toHaveFocus());
 
     const skip = screen.getByRole('link', { name: 'Bỏ qua tới nội dung chính' });
     skip.focus();
@@ -142,7 +144,7 @@ describe('role shell', () => {
     await user.click(await screen.findByRole('button', { name: 'Về trang chính' }));
 
     const heading = await screen.findByRole('heading', { level: 1, name: H1.SALES });
-    expect(heading).toHaveFocus();
+    await waitFor(() => expect(heading).toHaveFocus());
   });
 
   it('signing out goes back to the root address, so the next person does not land on this screen', async () => {
@@ -174,7 +176,7 @@ describe('page parts of the shells', () => {
 
     const trail = await screen.findByRole('list', { name: 'Đường dẫn' });
     await waitFor(() => expect(within(trail).getAllByRole('listitem').map((li) => li.textContent)).toEqual(['Kinh doanh', 'Hộp chờ nhân viên', '…AAAAAA']));
-    expect(screen.getByRole('heading', { level: 1, name: /Cuộc trò chuyện/ })).toHaveFocus();
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1, name: /Cuộc trò chuyện/ })).toHaveFocus());
 
     await user.click(screen.getByRole('button', { name: 'Về hộp chờ' }));
     await waitFor(() => expect(within(screen.getByRole('list', { name: 'Đường dẫn' })).getAllByRole('listitem')).toHaveLength(2));
