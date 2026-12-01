@@ -1,6 +1,15 @@
 # Session handoff — AutoParts Agent Sandbox (APAS)
 
-## Current: CHAT-SYSTEM-TEXT fixed backend sentences are system messages, 2026-12-01 — PR #78 open
+## Current: MUTATION-RERUN-A83-A86 the A-83 and A-86 mutation evidence re-run, 2026-12-01 — committed locally
+- Branch `fix/MUTATION-RERUN-A83-A86` from `main` `f125be0` (CHAT-SYSTEM-TEXT PR #78 merged). Owner 2026-12-01 ("theo đề xuất" = 1A–5A): DECISIONS_REQUIRED A-94; A-83 and A-86 mutation claims struck through as void.
+- Change: `docs/security/mutations/` (runner `run_mutations.py`, lists `a83_order_claim.py` 47 and `a86_english_money.py` 27 rebuilt from the old names, `README.md`, `results-2026-12-01.log`); tests `OutputValidatorOrderClaimRerunTest` (17) and `OutputValidatorEnglishMoneyRerunTest` (2). No production code change, no migration.
+- Results (VERIFIED 2026-12-01): first run with the existing tests A-83 36/47, A-86 26/27; final run 05:02–05:20 UTC (control 1433) A-83 46/47 (1 equivalent: "X2 no NOT_AN_ORDER"), A-86 27/27, no INVALID/SUSPECT; source restored (SHA-256). `cd backend && ./mvnw -B clean verify` exit 0, 05:21–05:24 UTC (surefire 2580, failsafe 335 with 1 skipped pre-existing SEC03-F2, sec05-artifact-scan 1).
+- NOT RUN: frontend checks and E2E (no frontend change); CI; each RED re-run twice for flakiness.
+- Review (advisory): qa-gatekeeper 0H/3M/6L, fixes in A-94.
+- Rollback: revert the commit; no migration or data change.
+- Next: owner pushes and opens the PR; then PROPOSED OUTPUT-ORDER-CLAIM-CROSS-TURN, OUTPUT-ORDER-STATUS-SERVER, CHAT-SYSTEM-TIME, FE-OFF-UNREADABLE, SEC04-OVERLAP; P4 waits for the batch G design.
+
+## Previous: CHAT-SYSTEM-TEXT fixed backend sentences are system messages, 2026-12-01 — merged (PR #78)
 - Branch `feat/CHAT-SYSTEM-TEXT` from `main` `ba9dc84` (STAFF-MSG-ID-AUDIT PR #76 merged). Owner 2026-12-01 ("theo đề xuất" = 1A–5A): DECISIONS_REQUIRED A-93; closes the A-68 OPEN item.
 - Change: migration `V21__message_kind.sql` (`message.kind` TEXT/SYSTEM, SYSTEM only on bot rows, backfill of the four sentences with their flag); `ChatTexts.Notice`, `ConversationStore.insertNotice`/`insertAnswer` (generic insert private), `ChatService.notice`/`answer`, `Chat.MessageKind`, `Chat.ChatMessage.kind`, `ChatTurn.replyKind`, `ConversationController.TurnView.replyKind`. Frontend: `api/chat.ts` (`kind`, `replyKind`; missing = TEXT, unknown or SYSTEM off a bot row = unreadable), F1 `CustomerChatPage` and F3 `StaffConversationPage` render `ChatMessage role="system"` (hidden prefix "Thông báo:" / "Thông báo gửi khách:"), F1 announcement repeats a same sentence; `mocks/backend.ts`. Docs: A-93, contract line in `TOOL_CONTRACTS.md`, backlog §2a (CHAT-SYSTEM-TEXT DONE, CHAT-SYSTEM-TIME PROPOSED), spec 50 F1 row.
 - Tests (VERIFIED 2026-12-01): `cd backend && ./mvnw -B clean verify` exit 0, 03:11–03:14 UTC (surefire 2399, failsafe 335 with 1 skipped pre-existing SEC03-F2, sec05-artifact-scan 1); mutants 21/21 red (failing tests counted, control runs green), sources restored (sha256). Frontend: typecheck 0, `npx vitest run` 318 passed, `npm run build` (incl. verify-no-mocks) 0, `ds:verify` 73.
