@@ -3,7 +3,7 @@ import { fakeBackend, json } from '../test/fakeBackend';
 import { ApiError } from './client';
 import { decodeAwaiting, decodeUnknown, listAwaiting, listUnknown, recordDecision, recordReconciliation } from './orders';
 
-// EP-10e (A-95): decoders fail closed (A-70) and writes check the answer is this order with this outcome.
+// EP-10e (A-96): decoders fail closed (A-70) and writes check the answer is this order with this outcome.
 
 const AWAITING = { requestId: 7, quoteRef: 'BG-7K2M9QXA', quoteVersion: 2, erpOrderRef: 'DN-DEMO-000171', since: '2026-11-28T09:05:00Z' };
 const UNKNOWN = { requestId: 9, quoteRef: 'BG-3C8E4HPZ', quoteVersion: 1, externalRef: 'APAS-DEMO:7F2A.91', since: null, reportedErpOrderRef: null };

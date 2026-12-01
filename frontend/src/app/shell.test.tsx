@@ -45,7 +45,7 @@ afterEach(() => { vi.unstubAllGlobals(); });
 
 describe('routes', () => {
   it('give every role its screens at their own paths, SALES landing on the inbox', () => {
-    // EP-10e (A-95): SALES also has the two staff order screens of batch G; every other role has one screen.
+    // EP-10e (A-96): SALES also has the two staff order screens of batch G; every other role has one screen.
     const counts = { OPS: 1, SALES: 3, SECREV: 1, CUST: 1 } as const;
     expect(homeRoute('SALES').key).toBe('inbox');
     for (const role of ['OPS', 'SALES', 'SECREV', 'CUST'] as const) {

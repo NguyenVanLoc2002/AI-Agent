@@ -2,7 +2,7 @@
 
 Web demo of AutoParts Agent Sandbox: login, a role-based shell, screen F5 · OP-01 "Công tắc trợ lý AI" (UC-08, EP-10a) the customer chat F1 · CH-01..CH-04 with the quote card and its confirmation (UC-01, UC-03/04 customer side, EP-10b), the staff inbox F2 · HO-01 with the held conversation F3 · HO-02 (UC-05/06, EP-10c), the Security Inspector F4 · SI-01 (UC-07, SECREV, EP-10d), and the staff order screens G1 "Đơn chờ ghi duyệt" and G2 "Đơn cần đối soát" (UC-04, SALES, EP-10e). Synthetic data only. The backend is the authority for every permission; what the shell shows per role is presentation only.
 
-Decisions: `docs/DECISIONS_REQUIRED.md` A-67 (EP-10a), A-68 (EP-10b), A-69 (EP-10c), A-70 (EP-10d), A-94/A-95 (EP-10e). Screen specs: `docs/design/specs/50-batch-f-man-hinh-thieu.md` §F1, §F2, §F3, §F4, §F5; `docs/design/specs/60-batch-g-don-hang-nhan-vien.md` §G1, §G2.
+Decisions: `docs/DECISIONS_REQUIRED.md` A-67 (EP-10a), A-68 (EP-10b), A-69 (EP-10c), A-70 (EP-10d), A-94/A-96 (EP-10e). Screen specs: `docs/design/specs/50-batch-f-man-hinh-thieu.md` §F1, §F2, §F3, §F4, §F5; `docs/design/specs/60-batch-g-don-hang-nhan-vien.md` §G1, §G2.
 
 ## Requirements
 - Node.js 22.12 or newer, npm (dependencies pinned exactly in `package.json`, locked in `package-lock.json`).

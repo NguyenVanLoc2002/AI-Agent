@@ -12,7 +12,7 @@ Ký hiệu: `[ ]` chưa làm · `[~]` đang làm · `[x]` xong (VERIFIED) · `[!
 | P2 App Layout | XONG (duyệt + commit) | 2026-11-26 | 2026-11-26 | `evidence/P2-quality-gate.md`, A-84 |
 | FE-REACT19 (trước P3) | XONG (PR #70 merged) | 2026-11-26 | 2026-11-26 | `evidence/FE-REACT19.md`, A-85 |
 | P3 Batch F vào khung | XONG (duyệt + commit) | 2026-11-26 | 2026-11-27 | `evidence/P3-quality-gate.md`, A-87 |
-| P4 Đơn hàng NV (EP-10e) | XONG, chờ duyệt (A-95) | 2026-12-01 | 2026-12-01 | `docs/design/specs/60-batch-g-don-hang-nhan-vien.md`, A-94, A-95 |
+| P4 Đơn hàng NV (EP-10e) | XONG, chờ duyệt (A-96) | 2026-12-01 | 2026-12-01 | `docs/design/specs/60-batch-g-don-hang-nhan-vien.md`, A-94, A-96 |
 | P5 Batch A–E | BLOCKED (UX-xx, contract) | — | — | — |
 | P6 Chất lượng | Liên tục | — | — | — |
 | W-BIZ Xung đột A–E | Chờ quyết định chủ dự án | 2026-11-26 | — | `CONFLICT_RESOLUTION_MATRIX.md` |

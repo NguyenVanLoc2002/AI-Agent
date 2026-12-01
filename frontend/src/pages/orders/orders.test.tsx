@@ -6,7 +6,7 @@ import { axeViolations, fakeBackend, hang, json, networkFailure, problem, type H
 import { AwaitingDecisionPage } from './AwaitingDecisionPage';
 import { UnknownOrdersPage } from './UnknownOrdersPage';
 
-// EP-10e G1/G2 (A-95; docs/design/specs/60). Synthetic orders only.
+// EP-10e G1/G2 (A-96; docs/design/specs/60). Synthetic orders only.
 
 const A1 = { requestId: 101, quoteRef: 'BG-7K2M9QXA', quoteVersion: 2, erpOrderRef: 'DN-DEMO-000171', since: '2026-11-28T09:05:00Z' };
 const A2 = { requestId: 102, quoteRef: 'BG-4HPZ8RTE', quoteVersion: 1, erpOrderRef: 'DN-DEMO-000174', since: null };

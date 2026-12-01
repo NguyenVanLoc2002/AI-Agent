@@ -1,13 +1,23 @@
 # Session handoff — AutoParts Agent Sandbox (APAS)
 
 ## Current: FE-UI-P4 EP-10e staff order screens G1/G2, 2026-12-01
-- Worktree `D:/Project_Private/AI-Agent-orders`, branch `feat/EP-10e-staff-orders` from `main` `9c8b8d0` (batch G design PR #79 merged). DECISIONS_REQUIRED A-95 (PROPOSED, owner review), FE-UI-D39..D42.
+- Worktree `D:/Project_Private/AI-Agent-orders`, branch `feat/EP-10e-staff-orders` from `main` `9c8b8d0` (batch G design PR #79 merged). DECISIONS_REQUIRED A-96 (PROPOSED, owner review; written as A-95, renumbered after PR #80), FE-UI-D39..D42.
 - Change (frontend): `src/api/orders.ts` (+test), `src/pages/orders/{orderList,AwaitingDecisionPage,UnknownOrdersPage}.tsx` (+`orders.test.tsx`), `src/app/{routes,App,toast}.tsx`, `src/design-system/components/forms/Radio.{jsx,d.ts}` (reviewed copy) + `sources.json` + `index.ts`, `src/mocks/backend.ts` (+test), `src/app/shell.test.tsx` (SALES has 3 screens; paths without digits), `e2e-shell/shell.spec.ts` (G1/G2 at 1440, 1024). Docs: A-95, DECISIONS, PROGRESS, SCREEN_INVENTORY, P4 phase, IMPLEMENTATION_PLAN (EP-10e, FE-UI-P4 DONE pending review; FE-E2E-ORDERS PROPOSED), frontend README.
 - Tests (VERIFIED 2026-12-01): typecheck 0; vitest 373 passed twice; build + verify-no-mocks 0; ds:verify 75; npm audit 0; e2e:shell 15 passed; 5 mutants red.
 - NOT RUN: `npm run e2e` against the jar (no `APAS_DEMO_PASSWORD`, FE-E2E-ORDERS); screen reader; browser contrast.
 - Review (advisory): security-auditor 0H/0M/4L, ux-workflow-reviewer 0H/3M/6L; fixed except UX L4 (cannot happen) and L9 (copy for the owner).
 - Rollback: revert the commit; no migration.
-- Next: (1) owner reviews A-95, pushes, opens the PR; (2) FE-E2E-ORDERS when a demo password and a way to create an OUTCOME_UNKNOWN order exist; (3) FE-SHELL-FLAKY (shell focus test failed 1 of 3 full runs on 2026-12-01, not seen in this branch's 4 runs).
+- Next: (1) owner reviews A-96, pushes, opens the PR; (2) FE-E2E-ORDERS when a demo password and a way to create an OUTCOME_UNKNOWN order exist; (3) FE-SHELL-FLAKY (shell focus test failed 1 of 3 full runs on 2026-12-01, not seen in this branch's 4 runs).
+
+## Previous: MUTATION-RERUN-A83-A86 the A-83 and A-86 mutation evidence re-run, 2026-12-01 — merged (PR #80)
+- Branch `fix/MUTATION-RERUN-A83-A86` from `main` `f125be0` (CHAT-SYSTEM-TEXT PR #78 merged). Owner 2026-12-01 ("theo đề xuất" = 1A–5A): DECISIONS_REQUIRED A-95 (written as A-94, renumbered: PR #79 took A-94); A-83 and A-86 mutation claims struck through as void.
+- Change: `docs/security/mutations/` (runner `run_mutations.py`, lists `a83_order_claim.py` 47 and `a86_english_money.py` 27 rebuilt from the old names, `README.md`, `results-2026-12-01.log`); tests `OutputValidatorOrderClaimRerunTest` (17) and `OutputValidatorEnglishMoneyRerunTest` (2). No production code change, no migration.
+- Results (VERIFIED 2026-12-01): first run with the existing tests A-83 36/47, A-86 26/27; final run 05:02–05:20 UTC (control 1433) A-83 46/47 (1 equivalent: "X2 no NOT_AN_ORDER"), A-86 27/27, no INVALID/SUSPECT; source restored (SHA-256). `cd backend && ./mvnw -B clean verify` exit 0, 05:21–05:24 UTC (surefire 2580, failsafe 335 with 1 skipped pre-existing SEC03-F2, sec05-artifact-scan 1).
+- NOT RUN: frontend checks and E2E (no frontend change); CI; each RED re-run twice for flakiness.
+- Review (advisory): qa-gatekeeper 0H/3M/6L, fixes in A-95.
+- Rollback: revert the commit; no migration or data change.
+- Merge: `origin/main` `9c8b8d0` (batch G design PR #79, A-94) merged into the branch; conflicts only here and in DECISIONS_REQUIRED (both added A-94; this issue became A-95).
+- Next: review and merge PR #80; then PROPOSED OUTPUT-ORDER-CLAIM-CROSS-TURN, OUTPUT-ORDER-STATUS-SERVER, CHAT-SYSTEM-TIME, FE-OFF-UNREADABLE, SEC04-OVERLAP; P4 (EP-10e) is ready: the batch G design was approved (PR #79, A-94).
 
 ## Previous: FE-UI-P4-T00 batch G design approved, 2026-12-01 — merged (PR #79)
 - Worktree `D:/Project_Private/AI-Agent-batchg`, branch `docs/P4-T00-batch-g-design` from `main` `f873f1b`; `main` with CHAT-SYSTEM-TEXT (PR #78, A-93) merged in, decision renumbered A-94. Owner 2026-12-01: drew batch G on the Design canvas in Claude, then "theo đề xuất": DECISIONS_REQUIRED A-94, FE-UI-D34..D38.

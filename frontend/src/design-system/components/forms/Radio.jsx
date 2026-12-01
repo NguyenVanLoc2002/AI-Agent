@@ -4,7 +4,7 @@ import { useFocusVisible } from '../core/a11y.jsx';
 function RadioOption({ name, opt, on, dis, onChange }) {
   const [hover, setHover] = useState(false);
   const [focus, focusHandlers] = useFocusVisible();
-  // FE-UI-P4 (A-95, FE-UI-D39): the label alone is the option's name and the description its accessible description, so a
+  // FE-UI-P4 (A-96, FE-UI-D39): the label alone is the option's name and the description its accessible description, so a
   // disabled option's reason is read too (the wrapping <label> made the description part of the name).
   const descId = useId();
   const labelId = useId();

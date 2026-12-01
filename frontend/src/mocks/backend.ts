@@ -21,7 +21,7 @@ interface State {
   role: Role | null;
   aiEnabled: boolean;
   since: string;
-  // EP-10e (A-95): synthetic orders, so G1/G2 can be tried in `dev:mock`. A write only moves a row like the backend
+  // EP-10e (A-96): synthetic orders, so G1/G2 can be tried in `dev:mock`. A write only moves a row like the backend
   // answers it; the backend's state machine (DraftOrderState) stays the authority.
   awaiting: AwaitingRow[];
   unknown: UnknownRow[];
