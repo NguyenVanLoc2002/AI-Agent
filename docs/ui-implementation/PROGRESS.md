@@ -80,7 +80,7 @@ Ký hiệu: `[ ]` chưa làm · `[~]` đang làm · `[x]` xong (VERIFIED) · `[!
 - [x] P4-T04 Page G1 `pages/orders/AwaitingDecisionPage.tsx`
 - [x] P4-T05 Page G2 `pages/orders/UnknownOrdersPage.tsx` + `Radio` (D39)
 - [x] P4-T06 Mock theo contract (`src/mocks/backend.ts`, kiểm bằng decoder)
-- [~] P4-T07 E2E: `e2e:shell` (mock, 1440 + 1024) có; với backend thật NOT RUN (thiếu `APAS_DEMO_PASSWORD`) → §2a FE-E2E-ORDERS
+- [x] P4-T07 E2E: `e2e:shell` (mock, 1440 + 1024); G1 với backend thật 2026-12-01 (A-98, 28 passed); G2 với backend thật → §2a FE-E2E-ORDERS-G2
 - [x] P4-T08 backlog, README (TRACEABILITY trỏ sang IMPLEMENTATION_PLAN §3–§4)
 - [x] Chủ dự án duyệt P4 (2026-12-01, "theo đề xuất": D39–D42, giữ câu chữ ngoài spec)
 
@@ -107,5 +107,5 @@ Ký hiệu: `[ ]` chưa làm · `[~]` đang làm · `[x]` xong (VERIFIED) · `[!
 | bàn phím | [x] component | [x] skip link, focus | [x] focus F3/F2/F5, đăng xuất, hết phiên | [ ] |
 | responsive | NOT RUN (jsdom; P2-T14) | [x] Playwright mock 9/9 | [x] e2e:shell 13/13 + ảnh 390–1440 | [ ] |
 | khớp thiết kế | — | [x] khung (page: P3) | [x] F1–F5, E7; lệch có lý do §5 | [ ] |
-| E2E backend thật | NOT RUN (D13: thiếu `APAS_DEMO_PASSWORD`) | NOT RUN (như P1) | NOT RUN (như P1) | [ ] |
+| E2E backend thật | NOT RUN (D13: thiếu `APAS_DEMO_PASSWORD`) | NOT RUN (như P1) | NOT RUN (như P1); 2026-12-01 bộ chọn F1/F3 cũ được sửa, 28 passed (A-98) | [x] G1 28 passed (A-98); G2 chỉ mock (FE-E2E-ORDERS-G2) |
 | review advisory | [x] sec 0H/0M/4L, UX 2H/7M/5L | [x] sec 0H/3M/5L, UX 0H/7M/6L | [x] sec 0H/1M/3L, UX 0H/3M/10L | [ ] |

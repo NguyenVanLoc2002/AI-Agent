@@ -47,13 +47,16 @@ function amountForms(digits: string): string[] {
   return [...new Set([digits, grouped('.'), grouped(','), grouped(' '), grouped(' ')])].filter((v) => v.length >= 4);
 }
 
-/** Amounts of the quote card (unit prices, line totals, total), in every form above. */
+/**
+ * Amounts of the quote card (unit prices, line totals, total), in every form above. Since FE-UI-P3 the card is the
+ * F1 artboard (a list of lines and "Tạm tính", no table): every amount is the text before a "₫".
+ */
 async function cardAmounts(page: Page): Promise<string[]> {
   const card = page.getByRole('region', { name: /^Báo giá / });
-  const cells = await card.locator('tbody td:nth-child(2), tbody td:nth-child(3), tfoot td').allInnerTexts();
+  const text = await card.innerText();
   const amounts = new Set<string>();
-  for (const cell of cells) {
-    const digits = (cell.split('×').pop() ?? '').replace(/\D/g, '');
+  for (const match of text.matchAll(/(\d[\d.,\s ]*)\s*₫/g)) {
+    const digits = (match[1] ?? '').replace(/\D/g, '');
     for (const form of amountForms(digits)) amounts.add(form);
   }
   return [...amounts];
@@ -104,11 +107,13 @@ test('F1: a customer gets a quote from the chat, keeps it after a reload and con
   await expect(page.getByRole('list', { name: 'Tin nhắn' }).getByText('Báo giá đã được gửi bên dưới.')).toBeVisible();
   await expect(card.getByText('Chờ xác nhận', { exact: true })).toBeVisible();
   await expect(card.getByText(/^Phiên bản 1 · Hiệu lực đến /)).toBeVisible();
-  await expect(card.getByRole('rowheader', { name: 'Tạm tính' })).toBeVisible();
+  await expect(card.getByText('Tạm tính', { exact: true })).toBeVisible();
   await expect(card.getByText(/^2 × /)).toBeVisible();
 
   seen.quoteRef = ((await card.getAttribute('aria-label')) ?? '').replace(/^Báo giá /, '');
   seen.amounts = await cardAmounts(page);
+  // Unit price, line total and total, each in several forms: an empty list would make the egress checks below vacuous.
+  expect(seen.amounts.length).toBeGreaterThanOrEqual(3);
   seen.conversations.push(await rememberedConversation(page));
   expect(seen.quoteRef).toMatch(/^BG-[A-Z0-9]{6,}$/);
   expect(seen.confirmationToken.length).toBeGreaterThanOrEqual(8);
@@ -169,8 +174,9 @@ test('F2/F3: a handoff reaches the right team, staff reply and hand the conversa
     await expect(staff.getByRole('list', { name: 'Tin nhắn' }).getByText('Cho tôi gặp nhân viên tư vấn')).toBeVisible();
     // Control for the denials: the same URL is readable by the member who holds it.
     expect((await callApi(staff, 'GET', `/api/internal/conversations/${conversation}/messages`)).status).toBe(200);
-    await staff.getByRole('textbox', { name: 'Tin nhắn cho khách' }).fill(STAFF_REPLY);
-    await staff.getByRole('button', { name: 'Gửi cho khách' }).click();
+    // FE-UI-P3 (F3 artboard): the composer is "Trả lời khách hàng" with a "Gửi" button.
+    await staff.getByRole('textbox', { name: 'Trả lời khách hàng' }).fill(STAFF_REPLY);
+    await staff.getByRole('button', { name: 'Gửi', exact: true }).click();
     await expect(staff.getByText('Đã gửi tin cho khách.')).toBeVisible();
 
     // The customer screen reads the staff reply (every 5 s while staff handle the conversation, A-68).
@@ -276,4 +282,64 @@ test('F4: the security reviewer sees this run\'s quote confirmation and its trac
     expect(html.includes(value), 'the inspector page shows a quote, token, amount, conversation or user name').toBe(false);
     expect(bodies.includes(value), 'an inspector answer carries a quote, token, amount, conversation or user name').toBe(false);
   }
+});
+
+// FE-E2E-ORDERS (A-98, P4-T07): G1 through the real backend. F1 confirmed this run's quote, so the Mock ERP (no fault)
+// holds a CREATED draft for cust-a, served by team-1 (application-demo.yml). G2 needs an order with an unknown ERP
+// outcome, which the demo cannot create from outside: covered against the dev mock only (e2e-shell, A-96).
+test('G1: only the serving team sees the confirmed order; SALES records the decision once, and it is final', async ({ browser }) => {
+  expect(seen.quoteRef, 'F1 must confirm a quote first').not.toBe('');
+  const ownRow = (p: Page) => p.getByRole('row').filter({ hasText: seen.quoteRef });
+
+  // Another team does not see it while it waits (the serving team does, below).
+  await withContext(browser, async (other) => {
+    await signInWithForm(other, 'sales-2');
+    await other.goto('/#/don-hang/cho-duyet');
+    await expect(other.getByRole('heading', { name: 'Đơn chờ ghi quyết định duyệt', level: 1 })).toBeVisible();
+    await expect(other.getByText('Đang tải đơn chờ ghi quyết định')).toHaveCount(0);
+    await expect(ownRow(other)).toHaveCount(0);
+  });
+
+  const decisionPath = await withContext(browser, async (staff) => {
+    await signInWithForm(staff, 'sales-1');
+    await staff.goto('/#/don-hang/cho-duyet');
+    await expect(staff.getByRole('heading', { name: 'Đơn chờ ghi quyết định duyệt', level: 1 })).toBeVisible();
+    // Rows are oldest first, at most 50: an old local database can push this run's order out (recreate it, README).
+    await expect(ownRow(staff), 'this run\'s order is not in the first 50 rows of G1').toHaveCount(1);
+    const erpOrderRef = (await ownRow(staff).locator('td').nth(1).innerText()).trim();
+    expect(erpOrderRef).toMatch(/^[A-Za-z0-9:_.-]{1,64}$/);
+
+    const posted = staff.waitForRequest((r) => r.method() === 'POST' && /\/api\/internal\/orders\/\d+\/staff-decision$/.test(r.url()));
+    await staff.getByRole('button', { name: `Ghi đã duyệt đơn ${erpOrderRef}` }).click();
+    const dialog = staff.getByRole('alertdialog', { name: `Ghi đơn ${erpOrderRef} đã được duyệt trên ERP?` });
+    await dialog.getByRole('button', { name: 'Ghi đã duyệt' }).click();
+    const path = new URL((await posted).url()).pathname;
+    await expect(staff.getByText('Đã ghi đơn được duyệt')).toBeVisible();
+    await expect(ownRow(staff)).toHaveCount(0);
+
+    // Final and safe to repeat: the same decision answers 200 again, the other one 409 (StaffDecisions).
+    expect((await callApi(staff, 'POST', path, { decision: 'APPROVED' })).status).toBe(200);
+    const other = await callApi(staff, 'POST', path, { decision: 'REJECTED' });
+    expect(other.status).toBe(409);
+    expect(other.code).toBe('CONFLICT');
+    // No free text next to the decision (A-43): an extra field is refused.
+    expect((await callApi(staff, 'POST', path, { decision: 'APPROVED', note: 'x' })).status).toBe(400);
+    return path;
+  });
+
+  await withContext(browser, async (other) => {
+    // A write to this order by another team answers as if it did not exist (same 404 as a missing order).
+    await signInWithForm(other, 'sales-2');
+    await expect(other.getByRole('button', { name: 'Đăng xuất' })).toBeVisible();
+    expect((await callApi(other, 'POST', decisionPath, { decision: 'APPROVED' })).status).toBe(404);
+  });
+
+  // Not SALES: the URL rule refuses before the service (EP-08a).
+  await withContext(browser, async (ops) => {
+    await signInWithForm(ops, 'ops-1');
+    await expect(ops.getByRole('button', { name: 'Đăng xuất' })).toBeVisible();
+    expect((await callApi(ops, 'GET', '/api/internal/orders/awaiting-decision')).status).toBe(403);
+    await ops.goto('/#/don-hang/cho-duyet');
+    await expect(ops.getByText('Bạn không có quyền xem trang này')).toBeVisible();
+  });
 });
