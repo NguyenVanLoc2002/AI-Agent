@@ -1,6 +1,14 @@
 # Session handoff — AutoParts Agent Sandbox (APAS)
 
-## Current: FE-SHELL-FLAKY unit tests that failed on a busy machine, 2026-12-01
+## Current: FE-E2E-ORDERS G1 through the real backend, real-backend suite repaired, 2026-12-01
+- Worktree `D:/Project_Private/AI-Agent-flaky`, branch `feat/FE-E2E-ORDERS` from `main` `130d317` (PR #83, #84 merged). Milestone A item 2. DECISIONS_REQUIRED A-98.
+- Change (tests only): `frontend/e2e/flows.spec.ts` (new G1 test; F1 amounts and "Tạm tính", F3 composer selectors updated for the FE-UI-P3 screens); docs: A-98, IMPLEMENTATION_PLAN (FE-E2E-ORDERS DONE for G1, FE-E2E-ORDERS-G2 PROPOSED), PROGRESS, frontend README.
+- How it ran: compose project `apas-e2e` on 127.0.0.1:55432 (5432 is used by another project on this machine), recreated with `down -v` before the run; jar from this branch with `-Pwith-frontend`; `backend/.env.dev` of the main folder loaded into the processes (never printed); `APP_DB_URL` pointed at 55432; Fake provider started by Playwright. The `apas-e2e` database container is still up (synthetic data); the backend is stopped.
+- Tests (VERIFIED 2026-12-01): `npm run e2e` exit 0, 28 passed; `npm run typecheck` 0. NOT RUN: HTTPS project; G2 against the real backend.
+- Rollback: revert the commit.
+- Next: (1) owner decides FE-E2E-ORDERS-G2 (A/B/C); (2) SEC06-WALLCLOCK (owner allowed Docker/PostgreSQL); (3) ACC-01 re-run.
+
+## Previous: FE-SHELL-FLAKY unit tests that failed on a busy machine, 2026-12-01
 - Worktree `D:/Project_Private/AI-Agent-flaky`, branch `fix/FE-SHELL-FLAKY` on top of `docs/A-96-approval` (`41bf594`, from `main` `8af10c1`). Milestone A item 4 (owner 2026-12-01).
 - Cause: (1) `expect(await findBy…).toHaveFocus()` checks focus as soon as the element appears, but the focus move runs in a React effect after it; (2) long user-event tests (F4 Inspector) passed the 5 s test budget and the 1 s `findBy` budget when the CPU was busy (parallel sessions, a Maven build).
 - Change (tests and test config only, no app code): `waitFor` around 8 focus checks (`shell.test.tsx` ×3, `App.test.tsx`, `CustomerChatPage.test.tsx`, `StaffWorkspace.test.tsx` ×3, `orders.test.tsx`); `vite.config.ts` `testTimeout: 20_000`; `src/test/setup.ts` `configure({ asyncUtilTimeout: 5_000 })`. Every assertion unchanged.
