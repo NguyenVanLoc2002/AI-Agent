@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Xác nhận ghi quyết định duyệt</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/autopartsagentdesignsystem_aa8546/tokens.css">
+<link rel="stylesheet" href="ds/autopartsagentdesignsystem_aa8546/components/bundle.css">
+<script src="ds/autopartsagentdesignsystem_aa8546/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:var(--text-link)}a:hover{color:var(--action-primary-hover)}
+</style>
+</helmet>
+<div style="min-height: 900px; box-sizing: border-box; padding: 32px; background: rgba(17,24,39,.40); font-family: var(--font-sans); color: var(--text-primary); display: flex; flex-direction: column; gap: 24px;">
+  <div style="display: flex; flex-direction: column; gap: 4px; max-width: 1376px; background: var(--bg-surface); border-radius: var(--radius-lg); padding: 16px 20px;">
+    <h1 style="margin: 0; font: var(--type-section-title);">G1 · Hộp xác nhận trước khi ghi</h1>
+    <p style="margin: 0; font: var(--type-body); color: var(--text-secondary);">Dialog tone warning, role alertdialog. Động từ lặp ở tiêu đề và nút. Không có ô ghi chú hay lý do. Focus vào nút Hủy khi mở; Esc đóng, trừ lúc đang ghi.</p>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 24px; max-width: 1376px; align-items: start;">
+
+    <section aria-label="Ghi đã duyệt" style="background: var(--bg-surface); border: 1px solid var(--border-card); border-radius: var(--radius-lg); box-shadow: var(--shadow-xl); padding: 24px; display: flex; flex-direction: column; gap: 16px;">
+      <div style="display: flex; gap: 12px; align-items: flex-start;">
+        <span style="color: var(--status-warning-fg); display: flex; padding-top: 2px;"><x-import component-from-global-scope="AutoPartsAgentDesignSystem_aa8546.Icon" name="triangle-alert"></x-import></span>
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+          <h2 style="margin: 0; font: var(--type-section-title);">Ghi đơn DN-DEMO-000183 đã được duyệt trên ERP?</h2>
+          <p style="margin: 0; font: var(--type-body); color: var(--text-body);">Chỉ ghi khi bạn đã duyệt đơn này trên ERP. Sau khi ghi, không hoàn tác hay sửa được.</p>
+        </div>
+      </div>
+      <dl style="margin: 0; background: var(--bg-nested); border-radius: var(--radius-md); padding: 12px 16px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; font: var(--type-body);">
+        <div><dt style="font: var(--type-caption); color: var(--text-secondary);">Báo giá</dt><dd style="margin: 0;"><span class="ap-code">BG-2026-0412</span> · phiên bản 1</dd></div>
+        <div><dt style="font: var(--type-caption); color: var(--text-secondary);">Số đơn ERP</dt><dd style="margin: 0;"><span class="ap-code">DN-DEMO-000183</span></dd></div>
+      </dl>
+      <div style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px;">
+        <x-import component-from-global-scope="AutoPartsAgentDesignSystem_aa8546.Button" variant="secondary">Hủy</x-import>
+        <x-import component-from-global-scope="AutoPartsAgentDesignSystem_aa8546.Button" variant="primary" icon-left="circle-check">Ghi đã duyệt</x-import>
+      </div>
+    </section>
+
+    <section aria-label="Ghi đã từ chối" style="background: var(--bg-surface); border: 1px solid var(--border-card); border-radius: var(--radius-lg); box-shadow: var(--shadow-xl); padding: 24px; display: flex; flex-direction: column; gap: 16px;">
+      <div style="display: flex; gap: 12px; align-items: flex-start;">
+        <span style="color: var(--status-warning-fg); display: flex; padding-top: 2px;"><x-import component-from-global-scope="AutoPartsAgentDesignSystem_aa8546.Icon" name="triangle-alert"></x-import></span>
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+          <h2 style="margin: 0; font: var(--type-section-title);">Ghi đơn DN-DEMO-000183 đã bị từ chối trên ERP?</h2>
+          <p style="margin: 0; font: var(--type-body); color: var(--text-body);">Chỉ ghi khi bạn đã từ chối đơn này trên ERP. Sau khi ghi, không hoàn tác hay sửa được. Khách không nhận được tin nhắn nào từ thao tác này.</p>
+        </div>
+      </div>
+      <dl style="margin: 0; background: var(--bg-nested); border-radius: var(--radius-md); padding: 12px 16px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; font: var(--type-body);">
+        <div><dt style="font: var(--type-caption); color: var(--text-secondary);">Báo giá</dt><dd style="margin: 0;"><span class="ap-code">BG-2026-0412</span> · phiên bản 1</dd></div>
+        <div><dt style="font: var(--type-caption); color: var(--text-secondary);">Số đơn ERP</dt><dd style="margin: 0;"><span class="ap-code">DN-DEMO-000183</span></dd></div>
+      </dl>
+      <div style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px;">
+        <x-import component-from-global-scope="AutoPartsAgentDesignSystem_aa8546.Button" variant="secondary">Hủy</x-import>
+        <x-import component-from-global-scope="AutoPartsAgentDesignSystem_aa8546.Button" variant="primary" icon-left="circle-x">Ghi đã từ chối</x-import>
+      </div>
+    </section>
+
+    <section aria-label="Đang ghi" style="background: var(--bg-surface); border: 1px solid var(--border-card); border-radius: var(--radius-lg); box-shadow: var(--shadow-xl); padding: 24px; display: flex; flex-direction: column; gap: 16px;">
+      <span style="font: var(--type-overline); text-transform: uppercase; color: var(--text-secondary);">Đang ghi · nút khóa, Esc không đóng</span>
+      <div style="display: flex; gap: 12px; align-items: flex-start;">
+        <span style="color: var(--status-warning-fg); display: flex; padding-top: 2px;"><x-import component-from-global-scope="AutoPartsAgentDesignSystem_aa8546.Icon" name="triangle-alert"></x-import></span>
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+          <h2 style="margin: 0; font: var(--type-section-title);">Ghi đơn DN-DEMO-000183 đã được duyệt trên ERP?</h2>
+          <p style="margin: 0; font: var(--type-body); color: var(--text-body);">Chỉ ghi khi bạn đã duyệt đơn này trên ERP. Sau khi ghi, không hoàn tác hay sửa được.</p>
+        </div>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px;">
+        <x-import component-from-global-scope="AutoPartsAgentDesignSystem_aa8546.Button" variant="secondary" disabled="{{yes}}">Hủy</x-import>
+        <x-import component-from-global-scope="AutoPartsAgentDesignSystem_aa8546.Button" variant="primary" loading="{{yes}}">Đang ghi…</x-import>
+      </div>
+    </section>
+
+    <section aria-label="Kết quả sau khi gửi" style="background: var(--bg-surface); border: 1px solid var(--border-card); border-radius: var(--radius-lg); padding: 24px; display: flex; flex-direction: column; gap: 12px;">
+      <span style="font: var(--type-overline); text-transform: uppercase; color: var(--text-secondary);">Sau khi gửi · hộp thoại đóng</span>
+      <x-import component-from-global-scope="AutoPartsAgentDesignSystem_aa8546.Toast" tone="success" title="Đã ghi đơn DN-DEMO-000183 được duyệt" description="Đơn đã rời danh sách. Báo giá BG-2026-0412 chuyển sang trạng thái đã duyệt."></x-import>
+      <x-import component-from-global-scope="AutoPartsAgentDesignSystem_aa8546.Toast" tone="success" title="Đã ghi đơn DN-DEMO-000183 bị từ chối" description="Đơn đã rời danh sách. Báo giá BG-2026-0412 chuyển sang trạng thái bị từ chối."></x-import>
+      <p style="margin: 0; font: var(--type-caption); color: var(--text-secondary);">Toast "Đã ghi …" chỉ hiện sau phản hồi thành công. Focus chuyển về dòng kế tiếp, hoặc tiêu đề trang nếu danh sách rỗng. Lỗi khi ghi: xem G-States.</p>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { yes: true };
+  }
+}
+</script>
+</body>
+</html>

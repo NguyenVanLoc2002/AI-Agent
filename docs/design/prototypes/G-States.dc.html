@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Trạng thái dùng chung G1–G2</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/autopartsagentdesignsystem_aa8546/tokens.css">
+<link rel="stylesheet" href="ds/autopartsagentdesignsystem_aa8546/components/bundle.css">
+<script src="ds/autopartsagentdesignsystem_aa8546/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:var(--text-link)}a:hover{color:var(--action-primary-hover)}
+</style>
+</helmet>
+<div style="min-height: 1400px; box-sizing: border-box; padding: 32px; background: var(--bg-app); font-family: var(--font-sans); color: var(--text-primary); display: flex; flex-direction: column; gap: 24px;">
+  <div style="display: flex; flex-direction: column; gap: 4px; max-width: 1376px;">
+    <h1 style="margin: 0; font: var(--type-page-title);">Trạng thái dùng chung cho G1 và G2</h1>
+    <p style="margin: 0; font: var(--type-body); color: var(--text-secondary);">Mỗi ô là vùng nội dung của trang; sidebar và header giữ nguyên. Mã tham chiếu lấy từ <span class="ap-code">traceId</span> của phản hồi lỗi. Không tự gửi lại bất kỳ thao tác ghi nào.</p>
+  </div>
+
+  <h2 style="margin: 8px 0 0; font: var(--type-section-title); max-width: 1376px;">Khi đọc danh sách</h2>
+  <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; max-width: 1376px;">
+    <section aria-label="Đang tải" style="background: var(--bg-surface); border: 1px solid var(--border-card); border-radius: var(--radius-lg); padding: 20px; display: flex; flex-direction: column; gap: 12px;">
+      <span style="font: var(--type-overline); text-transform: uppercase; color: var(--text-secondary);">Đang tải · G1, G2</span>
+      <x-import component-from-global-scope="AutoPartsAgentDesignSystem_aa8546.Skeleton" height="{{h20}}" width="60%"></x-import>
+      <x-import component-from-global-scope="AutoPartsAgentDesignSystem_aa8546.Skeleton" lines="{{five}}" gap="{{gap}}"></x-import>
+    </section>
+
+    <section aria-label="G1 rỗng" style="background: var(--bg-surface); border: 1px solid var(--border-card); border-radius: var(--radius-lg); padding: 20px; display: flex; flex-direction: column; gap: 12px;">
+      <span style="font: var(--type-overline); text-transform: uppercase; color: var(--text-secondary);">Rỗng · G1</span>
+      <x-import component-from-global-scope="AutoPartsAgentDesignSystem_aa8546.EmptyState" variant="empty" icon="clipboard-list" compact="{{yes}}" title="Chưa có đơn chờ ghi quyết định" description="Khi ERP tạo đơn nháp cho khách nhóm bạn, đơn sẽ hiện ở đây."></x-import>
+      <x-import component-from-global-scope="AutoPartsAgentDesignSystem_aa8546.Button" variant="secondary" size="sm" icon-left="refresh-cw" style="align-self: center;">Tải lại</x-import>
+    </section>
+
+    <section aria-label="G2 rỗng" style="background: var(--bg-surface); border: 1px solid var(--border-card); border-radius: var(--radius-lg); padding: 20px; display: flex; flex-direction: column; gap: 12px;">
+      <span style="font: var(--type-overline); text-transform: uppercase; color: var(--text-secondary);">Rỗng · G2</span>
+      <x-import component-from-global-scope="AutoPartsAgentDesignSystem_aa8546.EmptyState" variant="empty" icon="circle-pause" compact="{{yes}}" title="Chưa có đơn cần đối soát" description="Đơn gửi sang ERP mà chưa rõ kết quả sẽ hiện ở đây."></x-import>
+      <x-import component-from-global-scope="AutoPartsAgentDesignSystem_aa8546.Button" variant="secondary" size="sm" icon-left="refresh-cw" style="align-self: center;">Tải lại</x-import>
+    </section>
+
+    <section aria-label="Đủ 50 dòng" style="background: var(--bg-surface); border: 1px solid var(--border-card); border-radius: var(--radius-lg); padding: 20px; display: flex; flex-direction: column; gap: 12px;">
+      <span style="font: var(--type-overline); text-transform: uppercase; color: var(--text-secondary);">Đủ 50 dòng · G1, G2</span>
+      <x-import component-from-global-scope="AutoPartsAgentDesignSystem_aa8546.Alert" tone="info" icon="info" title="Hiển thị 50 đơn cũ nhất">Ghi xong một số đơn rồi bấm Tải lại để xem các đơn tiếp theo.</x-import>
+    </section>
+
+    <section aria-label="Lỗi đọc" style="background: var(--bg-surface); border: 1px solid var(--border-card); border-radius: var(--radius-lg); padding: 20px; display: flex; flex-direction: column; gap: 12px;">
+      <span style="font: var(--type-overline); text-transform: uppercase; color: var(--text-secondary);">Lỗi đọc · G1, G2</span>
+      <x-import component-from-global-scope="AutoPartsAgentDesignSystem_aa8546.EmptyState" variant="error" compact="{{yes}}" title="Không tải được danh sách" description="Chưa có thay đổi nào được ghi. Vui lòng tải lại." code="Mã tham chiếu: REQ-7F2A"></x-import>
+      <x-import component-from-global-scope="AutoPartsAgentDesignSystem_aa8546.Button" variant="secondary" size="sm" icon-left="refresh-cw" style="align-self: center;">Tải lại</x-import>
+    </section>
+
+    <section aria-label="Quá thời gian" style="background: var(--bg-surface); border: 1px solid var(--border-card); border-radius: var(--radius-lg); padding: 20px; display: flex; flex-direction: column; gap: 12px;">
+      <span style="font: var(--type-overline); text-transform: uppercase; color: var(--text-secondary);">Quá thời gian · G1, G2</span>
+      <x-import component-from-global-scope="AutoPartsAgentDesignSystem_aa8546.EmptyState" variant="timeout" compact="{{yes}}" title="Yêu cầu quá thời gian" description="Chưa nhận được danh sách. Vui lòng tải lại."></x-import>
+      <x-import component-from-global-scope="AutoPartsAgentDesignSystem_aa8546.Button" variant="secondary" size="sm" icon-left="refresh-cw" style="align-self: center;">Tải lại</x-import>
+    </section>
+
+    <section aria-label="Không có quyền" style="background: var(--bg-surface); border: 1px solid var(--border-card); border-radius: var(--radius-lg); padding: 20px; display: flex; flex-direction: column; gap: 12px;">
+      <span style="font: var(--type-overline); text-transform: uppercase; color: var(--text-secondary);">Không có quyền · vai trò khác</span>
+      <x-import component-from-global-scope="AutoPartsAgentDesignSystem_aa8546.EmptyState" variant="unauthorized" compact="{{yes}}" title="Bạn không có quyền xem trang này" description="Trang này dành cho nhân viên kinh doanh. Liên hệ người quản lý tài khoản nếu bạn cần truy cập."></x-import>
+    </section>
+  </div>
+
+  <h2 style="margin: 8px 0 0; font: var(--type-section-title); max-width: 1376px;">Khi ghi (trong hoặc sau hộp thoại)</h2>
+  <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; max-width: 1376px;">
+    <section aria-label="Đơn không còn trong danh sách" style="background: var(--bg-surface); border: 1px solid var(--border-card); border-radius: var(--radius-lg); padding: 20px; display: flex; flex-direction: column; gap: 12px;">
+      <span style="font: var(--type-overline); text-transform: uppercase; color: var(--text-secondary);">Không tìm thấy · 404 · hộp thoại đóng</span>
+      <x-import component-from-global-scope="AutoPartsAgentDesignSystem_aa8546.Toast" tone="warning" title="Đơn này không còn trong danh sách của bạn" description="Đơn đã được xử lý hoặc không thuộc nhóm bạn. Chưa có thay đổi nào được ghi."></x-import>
+      <x-import component-from-global-scope="AutoPartsAgentDesignSystem_aa8546.Button" variant="secondary" size="sm" icon-left="refresh-cw" style="align-self: flex-start;">Tải lại</x-import>
+    </section>
+
+    <section aria-label="Xung đột" style="background: var(--bg-surface); border: 1px solid var(--border-card); border-radius: var(--radius-lg); padding: 20px; display: flex; flex-direction: column; gap: 12px;">
+      <span style="font: var(--type-overline); text-transform: uppercase; color: var(--text-secondary);">Xung đột · 409 · hộp thoại đóng</span>
+      <x-import component-from-global-scope="AutoPartsAgentDesignSystem_aa8546.Toast" tone="warning" title="Đơn đã có người ghi hoặc trạng thái đã đổi" description="Lần ghi này không được lưu. Tải lại để xem trạng thái mới nhất."></x-import>
+      <x-import component-from-global-scope="AutoPartsAgentDesignSystem_aa8546.Button" variant="secondary" size="sm" icon-left="refresh-cw" style="align-self: flex-start;">Tải lại để kiểm tra</x-import>
+    </section>
+
+    <section aria-label="Chưa rõ đã ghi được chưa" style="background: var(--bg-surface); border: 1px solid var(--border-card); border-radius: var(--radius-lg); padding: 20px; display: flex; flex-direction: column; gap: 12px;">
+      <span style="font: var(--type-overline); text-transform: uppercase; color: var(--text-secondary);">Mất mạng · quá hạn · lỗi máy chủ · trong hộp thoại</span>
+      <x-import component-from-global-scope="AutoPartsAgentDesignSystem_aa8546.Alert" tone="warning" icon="timer-off" title="Chưa rõ đã ghi được chưa">Chưa nhận được phản hồi. Đừng ghi lại ngay: tải lại danh sách để kiểm tra trước. Mã tham chiếu: REQ-91C0</x-import>
+      <div style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px;">
+        <x-import component-from-global-scope="AutoPartsAgentDesignSystem_aa8546.Button" variant="secondary">Đóng</x-import>
+        <x-import component-from-global-scope="AutoPartsAgentDesignSystem_aa8546.Button" variant="primary" icon-left="refresh-cw">Tải lại để kiểm tra</x-import>
+      </div>
+    </section>
+
+    <section aria-label="Số đơn bị từ chối" style="background: var(--bg-surface); border: 1px solid var(--border-card); border-radius: var(--radius-lg); padding: 20px; display: flex; flex-direction: column; gap: 12px;">
+      <span style="font: var(--type-overline); text-transform: uppercase; color: var(--text-secondary);">Dữ liệu không hợp lệ · 400 · G2 trong hộp thoại</span>
+      <x-import component-from-global-scope="AutoPartsAgentDesignSystem_aa8546.Alert" tone="error" icon="circle-alert" title="Chưa ghi được kết quả đối soát">Số đơn ERP hoặc kết quả chưa đúng quy tắc. Kiểm tra lại ô Số đơn ERP. Mã tham chiếu: REQ-2B44</x-import>
+      <p style="margin: 0; font: var(--type-caption); color: var(--text-secondary);">Bình thường lỗi được bắt ngay ở ô nhập (G2-Reconcile); ô này chỉ hiện khi máy chủ vẫn từ chối.</p>
+    </section>
+
+    <section aria-label="Hết phiên" style="background: var(--bg-surface); border: 1px solid var(--border-card); border-radius: var(--radius-lg); padding: 20px; display: flex; flex-direction: column; gap: 12px;">
+      <span style="font: var(--type-overline); text-transform: uppercase; color: var(--text-secondary);">Hết phiên · 401</span>
+      <p style="margin: 0; font: var(--type-body); color: var(--text-body);">Dùng lớp phủ hết phiên của khung (E5). Sau khi đăng nhập lại, không tự gửi lại thao tác ghi đang dở; người dùng mở lại trang và kiểm tra danh sách.</p>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1400}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { yes: true, h20: 20, five: 5, gap: 12 };
+  }
+}
+</script>
+</body>
+</html>

@@ -9,7 +9,7 @@ Xuất ngày 17/11/2026 từ canvas thiết kế và design system trên **Claud
 | `DESIGN_GUIDE.md` | Điểm vào: thứ tự đọc, nhãn trạng thái, đối chiếu với ADR/contract, cách làm việc theo batch. |
 | `specs/` | Đặc tả dạng Markdown, trích từ các bảng đặc tả trên canvas: sơ đồ ứng dụng, Workflow A, Batch B–E, danh mục màn hình (kèm ánh xạ UC), nhật ký quyết định, phụ thuộc và câu hỏi mở, logo. |
 | `decisions/` | Phản hồi nghiệp vụ của chủ dự án. 01–03 là tài liệu chủ dự án gửi; 04–05 ghi lại từ hội thoại. Là DESIGN PROPOSAL cho tới khi vào ADR / `docs/DECISIONS_REQUIRED.md`. |
-| `prototypes/` | 175 bảng `.dc.html` của canvas và `canvas.json`. Chỉ để tham khảo hành vi: file cần trình chạy của canvas nên **không mở trực tiếp được** trong trình duyệt. |
+| `prototypes/` | 192 bảng `.dc.html` của canvas và `canvas.json`. Chỉ để tham khảo hành vi: file cần trình chạy của canvas nên **không mở trực tiếp được** trong trình duyệt. |
 | `evidence/` | Ảnh chụp lúc chạy thử prototype trong Chrome. **Không đưa vào git** (`.gitignore`): ảnh được chụp trước khi trung lập tên vendor; cần chụp lại (A-18). |
 
 ## Trạng thái

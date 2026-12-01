@@ -1,6 +1,14 @@
 # Session handoff — AutoParts Agent Sandbox (APAS)
 
-## Current: CHAT-SYSTEM-TEXT fixed backend sentences are system messages, 2026-12-01 — PR #78 open
+## Current: FE-UI-P4-T00 batch G design approved, 2026-12-01
+- Worktree `D:/Project_Private/AI-Agent-batchg`, branch `docs/P4-T00-batch-g-design` from `main` `f873f1b`; `main` with CHAT-SYSTEM-TEXT (PR #78, A-93) merged in, decision renumbered A-94. Owner 2026-12-01: drew batch G on the Design canvas in Claude, then "theo đề xuất": DECISIONS_REQUIRED A-94, FE-UI-D34..D38.
+- Change (docs only): `docs/design/specs/60-batch-g-don-hang-nhan-vien.md`; `docs/design/prototypes/G1-Awaiting(-1024)`, `G1-Confirm`, `G2-Unknown(-1024)`, `G2-Reconcile`, `G-States`, `G-Labels` `.dc.html` (canvas `Main` renamed `G1-Awaiting`); PROGRESS, SCREEN_INVENTORY, DECISIONS, P4 phase, brief, DESIGN_GUIDE, design README, IMPLEMENTATION_PLAN FE-UI-P4 READY.
+- Tests: none (no code). Frontend check of the session, 2026-12-01 on `main` `ba9dc84`: typecheck 0, ds:verify 0 (73), `npx vitest run` flaky: 318/318 once, 317/318 once (`src/app/shell.test.tsx` focus test), exit 1 once more; the file alone 3/3 green (FE-SHELL-FLAKY to open).
+- NOT RUN: browser render of the canvas or copies; contrast measurement.
+- Rollback: revert the commit.
+- Next: (1) owner pushes and opens the PR; (2) P4-T01..T08 on `feat/EP-10e-staff-orders` (Radio copy with review, `api/orders.ts` fail-closed decoder, G1, G2, mock, E2E); (3) FE-SHELL-FLAKY; stale SCREEN_INVENTORY batch F rows "gate chờ duyệt".
+
+## Previous: CHAT-SYSTEM-TEXT fixed backend sentences are system messages, 2026-12-01 — merged (PR #78)
 - Branch `feat/CHAT-SYSTEM-TEXT` from `main` `ba9dc84` (STAFF-MSG-ID-AUDIT PR #76 merged). Owner 2026-12-01 ("theo đề xuất" = 1A–5A): DECISIONS_REQUIRED A-93; closes the A-68 OPEN item.
 - Change: migration `V21__message_kind.sql` (`message.kind` TEXT/SYSTEM, SYSTEM only on bot rows, backfill of the four sentences with their flag); `ChatTexts.Notice`, `ConversationStore.insertNotice`/`insertAnswer` (generic insert private), `ChatService.notice`/`answer`, `Chat.MessageKind`, `Chat.ChatMessage.kind`, `ChatTurn.replyKind`, `ConversationController.TurnView.replyKind`. Frontend: `api/chat.ts` (`kind`, `replyKind`; missing = TEXT, unknown or SYSTEM off a bot row = unreadable), F1 `CustomerChatPage` and F3 `StaffConversationPage` render `ChatMessage role="system"` (hidden prefix "Thông báo:" / "Thông báo gửi khách:"), F1 announcement repeats a same sentence; `mocks/backend.ts`. Docs: A-93, contract line in `TOOL_CONTRACTS.md`, backlog §2a (CHAT-SYSTEM-TEXT DONE, CHAT-SYSTEM-TIME PROPOSED), spec 50 F1 row.
 - Tests (VERIFIED 2026-12-01): `cd backend && ./mvnw -B clean verify` exit 0, 03:11–03:14 UTC (surefire 2399, failsafe 335 with 1 skipped pre-existing SEC03-F2, sec05-artifact-scan 1); mutants 21/21 red (failing tests counted, control runs green), sources restored (sha256). Frontend: typecheck 0, `npx vitest run` 318 passed, `npm run build` (incl. verify-no-mocks) 0, `ds:verify` 73.
