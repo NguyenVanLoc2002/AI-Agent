@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Đơn chưa rõ kết quả ERP</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/autopartsagentdesignsystem_aa8546/tokens.css">
+<link rel="stylesheet" href="ds/autopartsagentdesignsystem_aa8546/components/bundle.css">
+<script src="ds/autopartsagentdesignsystem_aa8546/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:var(--text-link)}a:hover{color:var(--action-primary-hover)}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; min-height: 900px; background: var(--bg-app); font-family: var(--font-sans); color: var(--text-primary);">
+  <div style="flex: 0 1 {{sideW}}; min-width: 0;">
+    <x-import component-from-global-scope="AutoPartsAgentDesignSystem_aa8546.Sidebar" sections="{{sidebar}}" active-key="unknown" collapsed="{{collapsed}}" style="height: 100%;"></x-import>
+  </div>
+  <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column;">
+    <x-import component-from-global-scope="AutoPartsAgentDesignSystem_aa8546.AppHeader" breadcrumb="{{crumbs}}" user="{{user}}"></x-import>
+    <main style="width: 100%; max-width: 1192px; box-sizing: border-box; padding: 28px 32px; display: flex; flex-direction: column; gap: 20px;">
+      <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px;">
+        <div style="display: flex; flex-direction: column; gap: 4px;">
+          <h1 style="margin: 0; font: var(--type-page-title);">Đơn cần đối soát</h1>
+          <p style="margin: 0; font: var(--type-body); color: var(--text-secondary);">Đơn đã gửi sang ERP nhưng chưa nhận được kết quả, cũ nhất ở trên.</p>
+        </div>
+        <x-import component-from-global-scope="AutoPartsAgentDesignSystem_aa8546.Button" variant="secondary" icon-left="refresh-cw">Tải lại</x-import>
+      </div>
+
+      <x-import component-from-global-scope="AutoPartsAgentDesignSystem_aa8546.Alert" tone="info" icon="info" title="Tra đơn trên ERP bằng mã tra cứu, rồi ghi lại đơn có hay không có">Màn hình này không gửi lại đơn sang ERP. Đơn có trong ERP sẽ chuyển sang danh sách Đơn chờ ghi duyệt.</x-import>
+
+      <div style="background: var(--bg-surface); border: 1px solid var(--border-card); border-radius: var(--radius-lg); overflow-x: auto;">
+        <table style="width: 100%; min-width: 760px; border-collapse: collapse; font: var(--type-table);">
+          <caption style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0);">Đơn chưa rõ kết quả ERP của nhóm bạn</caption>
+          <thead>
+            <tr style="text-align: left; color: var(--text-secondary);">
+              <th scope="col" style="font: var(--type-table-header); text-transform: uppercase; letter-spacing: var(--tracking-caps); padding: 12px 16px; border-bottom: 1px solid var(--border-default);">Báo giá</th>
+              <th scope="col" style="font: var(--type-table-header); text-transform: uppercase; letter-spacing: var(--tracking-caps); padding: 12px 16px; border-bottom: 1px solid var(--border-default);">Mã tra cứu ERP</th>
+              <th scope="col" style="font: var(--type-table-header); text-transform: uppercase; letter-spacing: var(--tracking-caps); padding: 12px 16px; border-bottom: 1px solid var(--border-default);">Chưa rõ từ</th>
+              <th scope="col" style="font: var(--type-table-header); text-transform: uppercase; letter-spacing: var(--tracking-caps); padding: 12px 16px; border-bottom: 1px solid var(--border-default); text-align: right;">Thao tác</th>
+            </tr>
+          </thead>
+          <tbody>
+            <sc-for list="{{rows}}" as="row" hint-placeholder-count="4">
+              <tr style="height: 44px;">
+                <td style="padding: 10px 16px; border-bottom: 1px solid var(--border-subtle); vertical-align: top;">
+                  <div style="display: flex; flex-direction: column; gap: 2px;">
+                    <span class="ap-code">{{row.quoteRef}}</span>
+                    <span style="font: var(--type-caption); color: var(--text-secondary);">phiên bản {{row.version}}</span>
+                  </div>
+                </td>
+                <td style="padding: 10px 16px; border-bottom: 1px solid var(--border-subtle); vertical-align: top;">
+                  <div style="display: flex; flex-direction: column; gap: 4px;">
+                    <div style="display: flex; align-items: center; gap: 4px;">
+                      <span class="ap-code">{{row.externalRef}}</span>
+                      <x-import component-from-global-scope="AutoPartsAgentDesignSystem_aa8546.IconButton" icon="copy" label="Sao chép mã tra cứu {{row.externalRef}}" size="sm"></x-import>
+                    </div>
+                    <sc-if value="{{row.reported}}" hint-placeholder-val="{{false}}">
+                      <x-import component-from-global-scope="AutoPartsAgentDesignSystem_aa8546.Badge" tone="info" size="sm" icon="info">ERP đã báo số đơn {{row.reportedRef}}</x-import>
+                    </sc-if>
+                  </div>
+                </td>
+                <td style="padding: 10px 16px; border-bottom: 1px solid var(--border-subtle); font-variant-numeric: tabular-nums; color: var(--text-body); vertical-align: top;">{{row.since}}</td>
+                <td style="padding: 10px 16px; border-bottom: 1px solid var(--border-subtle); text-align: right; vertical-align: top;">
+                  <x-import component-from-global-scope="AutoPartsAgentDesignSystem_aa8546.Button" variant="secondary" size="sm" icon-left="square-check">Ghi kết quả đối soát</x-import>
+                </td>
+              </tr>
+            </sc-for>
+          </tbody>
+        </table>
+      </div>
+      <p style="margin: 0; font: var(--type-caption); color: var(--text-secondary);">Chỉ hiện đơn của khách nhóm bạn. Danh sách không tự làm mới: bấm Tải lại để xem đơn mới.</p>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"collapsed":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const collapsed = this.props.collapsed ?? false;
+    return {
+      collapsed,
+      sideW: collapsed ? '64px' : '248px',
+      sidebar: [
+        { title: 'Kinh doanh', items: [
+          { key: 'inbox', label: 'Hộp chờ nhân viên', icon: 'users' },
+          { key: 'awaiting', label: 'Đơn chờ ghi duyệt', icon: 'clipboard-list' },
+          { key: 'unknown', label: 'Đơn cần đối soát', icon: 'circle-pause' }
+        ] }
+      ],
+      crumbs: [{ label: 'Kinh doanh' }, { label: 'Đơn cần đối soát' }],
+      user: { name: 'Nhân viên KD 07', role: 'Kinh doanh · Nhóm Bắc', initials: 'KD' },
+      rows: [
+        { quoteRef: 'BG-2026-0401', version: 1, externalRef: 'APAS-DEMO-7F2A91', since: '29/11/2026 14:02', reported: false, reportedRef: '' },
+        { quoteRef: 'BG-2026-0407', version: 2, externalRef: 'APAS-DEMO-3C08E4', since: '30/11/2026 11:37', reported: true, reportedRef: 'DN-DEMO-000178' },
+        { quoteRef: 'BG-2026-0413', version: 1, externalRef: 'APAS-DEMO-B51D02', since: '01/12/2026 08:55', reported: false, reportedRef: '' },
+        { quoteRef: 'BG-2026-0395', version: 1, externalRef: 'APAS-DEMO-0E9C77', since: '—', reported: false, reportedRef: '' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

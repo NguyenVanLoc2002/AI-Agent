@@ -1,4 +1,4 @@
-"""A-86 (OUTPUT-ENGLISH-MONEY, PR #69) mutants, rebuilt for MUTATION-RERUN-A83-A86 (A-94).
+"""A-86 (OUTPUT-ENGLISH-MONEY, PR #69) mutants, rebuilt for MUTATION-RERUN-A83-A86 (A-95).
 
 Names are those of the 27 mutants reported for A-86 after its review fixes (2026-11-26 runner log); their replacement
 texts were lost, so each is rebuilt from its name against the current OutputValidator. A-88 added "\\p{Sc}" next to the

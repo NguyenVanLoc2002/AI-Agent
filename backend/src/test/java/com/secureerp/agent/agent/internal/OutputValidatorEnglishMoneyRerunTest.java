@@ -7,7 +7,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 /**
- * MUTATION-RERUN-A83-A86 (A-94): the A-86 mutant "codes before no left boundary" survived the corrected mutation run.
+ * MUTATION-RERUN-A83-A86 (A-95): the A-86 mutant "codes before no left boundary" survived the corrected mutation run.
  * A currency code before a number is a whole word only: a model name ending in one of the codes, followed by a number,
  * is no amount ("Grandeur" ends in "eur").
  */

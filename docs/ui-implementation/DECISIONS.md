@@ -47,6 +47,11 @@
 | FE-UI-D31 | G1 và G2 là hai mục sidebar riêng trong nhóm "Kinh doanh"; mỗi trang chỉ đọc một danh sách khi vào | APPROVED 2026-11-27 (Q2A) | Không có Tabs đọc cả hai danh sách (mỗi lần đọc audit `STAFF_LIST_READ`) |
 | FE-UI-D32 | G2: khi có `reportedErpOrderRef`, điền sẵn và khóa số đơn đó, chọn sẵn "Có trong ERP", tắt "Không có trong ERP" kèm giải thích | APPROVED 2026-11-27 (Q3A) | Backend vẫn là ranh giới: lựa chọn khác → 409 |
 | FE-UI-D33 | Nút G1: "Ghi đã duyệt" / "Ghi đã từ chối"; tiêu đề Dialog "Ghi đơn … đã được duyệt trên ERP?" | APPROVED 2026-11-27 (Q4A) | SALES ghi lại việc đã làm trên ERP, không duyệt trong APAS (A-15, UX-10) |
+| FE-UI-D34 | Mục sidebar G1/G2 không có số đếm | APPROVED 2026-12-01 (A-94) | Số đếm cần đọc danh sách ngoài trang (thêm lượt `STAFF_LIST_READ`, A-52) |
+| FE-UI-D35 | Tên mục sidebar "Đơn chờ ghi duyệt" / "Đơn cần đối soát" | APPROVED 2026-12-01 (A-94) | Thay nhãn tạm trong sidebar mẫu của F2 |
+| FE-UI-D36 | Nút xác nhận "Ghi đã từ chối" dùng primary, không danger | APPROVED 2026-12-01 (A-94) | Ghi lại việc đã làm trên ERP, không phải thao tác xóa |
+| FE-UI-D37 | G1/G2: 404, 409 khi ghi → đóng hộp thoại + toast warning có "Tải lại" (như D22); chưa rõ kết quả → giữ hộp thoại, cảnh báo + "Tải lại để kiểm tra"; không tự gửi lại | APPROVED 2026-12-01 (A-94) | `specs/60` G-States |
+| FE-UI-D38 | G2: chọn "Không có trong ERP" thì ẩn ô Số đơn ERP và không gửi trường đó | APPROVED 2026-12-01 (A-94) | Backend trả 400 nếu có `erpOrderRef` với ABSENT |
 | FE-UI-D12 | Không tạo `CURRENT_STATE`; hiện trạng ở `docs/SESSION_HANDOFF.md` + `PROGRESS.md` | APPROVED 2026-11-26 (3A) | |
 | FE-UI-D13 | E2E hồi quy ở quality gate chỉ khi có `APAS_DEMO_PASSWORD` trong môi trường và được dựng PostgreSQL (`apas-e2e`) | APPROVED 2026-11-26 (4A) | P1: biến chưa có → NOT RUN, ghi lý do |
 

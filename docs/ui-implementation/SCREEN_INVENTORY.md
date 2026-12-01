@@ -35,8 +35,8 @@ Trạng thái: **DONE** = đã có mã + test (trước kế hoạch này) · **
 ### 2.2 Đơn hàng của nhân viên (EP-10e)
 | Mã | Màn hình | Route đề xuất | Vai trò | UC | API | Thiết kế | Trạng thái | Phase |
 |---|---|---|---|---|---|---|---|---|
-| G1 (tạm) | Đơn chờ ghi quyết định duyệt | `#/don-hang/cho-duyet` | SALES team khách | UC-04 | `GET orders/awaiting-decision`, `POST …/staff-decision` | chưa có (D1/D4 lệch UX-03, UX-10) | GATED | P4 |
-| G2 (tạm) | Đơn chưa rõ kết quả ERP — đối soát | `#/don-hang/doi-soat` | SALES team khách | UC-04 | `GET orders/unknown`, `POST …/reconcile` | chưa có (D3 lệch UX-08) | GATED | P4 |
+| G1 (tạm) | Đơn chờ ghi quyết định duyệt | `#/don-hang/cho-duyet` | SALES team khách | UC-04 | `GET orders/awaiting-decision`, `POST …/staff-decision` | `G1-Awaiting`, `G1-Confirm`, `G-States` (`specs/60`, duyệt 2026-12-01) | READY | P4 |
+| G2 (tạm) | Đơn chưa rõ kết quả ERP — đối soát | `#/don-hang/doi-soat` | SALES team khách | UC-04 | `GET orders/unknown`, `POST …/reconcile` | `G2-Unknown`, `G2-Reconcile`, `G-States` (`specs/60`, duyệt 2026-12-01) | READY | P4 |
 
 ### 2.3 Batch A–E (thiết kế 16–17/11/2026, chưa phê duyệt)
 | Mã | Màn hình | Route dự kiến | UC / BR | API cần | Xung đột / câu hỏi mở | Trạng thái |

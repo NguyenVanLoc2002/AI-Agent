@@ -95,6 +95,8 @@ Thiết kế theo các phương án A dưới đây.
 4. **Q4 · Chữ trên nút G1?** ⭐ A: "Ghi đã duyệt" / "Ghi đã từ chối", tiêu đề Dialog "Ghi đơn … đã được duyệt trên ERP?". B: "Đã duyệt" / "Đã từ chối".
 
 ## Kết quả cần giao
+> **Đã giao và duyệt 2026-12-01 (A-94):** canvas Design "AutoParts – Batch G" (Claude Design bản riêng đã chuyển vào Claude), design system `1795426540-5cc3`; thêm artboard `G-Labels`; spec `docs/design/specs/60-batch-g-don-hang-nhan-vien.md`.
+
 - Canvas Claude Design "AutoParts – Batch G" (private), dùng AutoParts Agent Design System bản đang dùng cho batch F (`1795426540-5cc3`) hoặc bản mới hơn nếu đã có FE-UI-Q01 (ghi rõ bản).
 - Artboard: `G1-Awaiting`, `G1-Confirm` (Dialog cả hai quyết định), `G2-Unknown`, `G2-Reconcile` (Dialog, có và không có `reportedErpOrderRef`, lỗi ô nhập), `G-States` (bảng trạng thái ở trên), mỗi cái ở 1440; thêm 1024 cho G1 và G2.
 - Bảng nhãn tiếng Việt cho `Decision`, `Finding` và `status` của `DecidedView`/`ReconciledView`.

@@ -1,13 +1,22 @@
 # Session handoff — AutoParts Agent Sandbox (APAS)
 
-## Current: MUTATION-RERUN-A83-A86 the A-83 and A-86 mutation evidence re-run, 2026-12-01 — committed locally
-- Branch `fix/MUTATION-RERUN-A83-A86` from `main` `f125be0` (CHAT-SYSTEM-TEXT PR #78 merged). Owner 2026-12-01 ("theo đề xuất" = 1A–5A): DECISIONS_REQUIRED A-94; A-83 and A-86 mutation claims struck through as void.
+## Current: MUTATION-RERUN-A83-A86 the A-83 and A-86 mutation evidence re-run, 2026-12-01 — PR #80 open
+- Branch `fix/MUTATION-RERUN-A83-A86` from `main` `f125be0` (CHAT-SYSTEM-TEXT PR #78 merged). Owner 2026-12-01 ("theo đề xuất" = 1A–5A): DECISIONS_REQUIRED A-95 (written as A-94, renumbered: PR #79 took A-94); A-83 and A-86 mutation claims struck through as void.
 - Change: `docs/security/mutations/` (runner `run_mutations.py`, lists `a83_order_claim.py` 47 and `a86_english_money.py` 27 rebuilt from the old names, `README.md`, `results-2026-12-01.log`); tests `OutputValidatorOrderClaimRerunTest` (17) and `OutputValidatorEnglishMoneyRerunTest` (2). No production code change, no migration.
 - Results (VERIFIED 2026-12-01): first run with the existing tests A-83 36/47, A-86 26/27; final run 05:02–05:20 UTC (control 1433) A-83 46/47 (1 equivalent: "X2 no NOT_AN_ORDER"), A-86 27/27, no INVALID/SUSPECT; source restored (SHA-256). `cd backend && ./mvnw -B clean verify` exit 0, 05:21–05:24 UTC (surefire 2580, failsafe 335 with 1 skipped pre-existing SEC03-F2, sec05-artifact-scan 1).
 - NOT RUN: frontend checks and E2E (no frontend change); CI; each RED re-run twice for flakiness.
-- Review (advisory): qa-gatekeeper 0H/3M/6L, fixes in A-94.
+- Review (advisory): qa-gatekeeper 0H/3M/6L, fixes in A-95.
 - Rollback: revert the commit; no migration or data change.
-- Next: owner pushes and opens the PR; then PROPOSED OUTPUT-ORDER-CLAIM-CROSS-TURN, OUTPUT-ORDER-STATUS-SERVER, CHAT-SYSTEM-TIME, FE-OFF-UNREADABLE, SEC04-OVERLAP; P4 waits for the batch G design.
+- Merge: `origin/main` `9c8b8d0` (batch G design PR #79, A-94) merged into the branch; conflicts only here and in DECISIONS_REQUIRED (both added A-94; this issue became A-95).
+- Next: review and merge PR #80; then PROPOSED OUTPUT-ORDER-CLAIM-CROSS-TURN, OUTPUT-ORDER-STATUS-SERVER, CHAT-SYSTEM-TIME, FE-OFF-UNREADABLE, SEC04-OVERLAP; P4 (EP-10e) is ready: the batch G design was approved (PR #79, A-94).
+
+## Previous: FE-UI-P4-T00 batch G design approved, 2026-12-01 — merged (PR #79)
+- Worktree `D:/Project_Private/AI-Agent-batchg`, branch `docs/P4-T00-batch-g-design` from `main` `f873f1b`; `main` with CHAT-SYSTEM-TEXT (PR #78, A-93) merged in, decision renumbered A-94. Owner 2026-12-01: drew batch G on the Design canvas in Claude, then "theo đề xuất": DECISIONS_REQUIRED A-94, FE-UI-D34..D38.
+- Change (docs only): `docs/design/specs/60-batch-g-don-hang-nhan-vien.md`; `docs/design/prototypes/G1-Awaiting(-1024)`, `G1-Confirm`, `G2-Unknown(-1024)`, `G2-Reconcile`, `G-States`, `G-Labels` `.dc.html` (canvas `Main` renamed `G1-Awaiting`); PROGRESS, SCREEN_INVENTORY, DECISIONS, P4 phase, brief, DESIGN_GUIDE, design README, IMPLEMENTATION_PLAN FE-UI-P4 READY.
+- Tests: none (no code). Frontend check of the session, 2026-12-01 on `main` `ba9dc84`: typecheck 0, ds:verify 0 (73), `npx vitest run` flaky: 318/318 once, 317/318 once (`src/app/shell.test.tsx` focus test), exit 1 once more; the file alone 3/3 green (FE-SHELL-FLAKY to open).
+- NOT RUN: browser render of the canvas or copies; contrast measurement.
+- Rollback: revert the commit.
+- Next: (1) owner pushes and opens the PR; (2) P4-T01..T08 on `feat/EP-10e-staff-orders` (Radio copy with review, `api/orders.ts` fail-closed decoder, G1, G2, mock, E2E); (3) FE-SHELL-FLAKY; stale SCREEN_INVENTORY batch F rows "gate chờ duyệt".
 
 ## Previous: CHAT-SYSTEM-TEXT fixed backend sentences are system messages, 2026-12-01 — merged (PR #78)
 - Branch `feat/CHAT-SYSTEM-TEXT` from `main` `ba9dc84` (STAFF-MSG-ID-AUDIT PR #76 merged). Owner 2026-12-01 ("theo đề xuất" = 1A–5A): DECISIONS_REQUIRED A-93; closes the A-68 OPEN item.

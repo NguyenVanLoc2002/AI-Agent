@@ -8,7 +8,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 /**
- * MUTATION-RERUN-A83-A86 (A-94): cases for the A-83 mutants that survived the corrected mutation run. Most of them
+ * MUTATION-RERUN-A83-A86 (A-95): cases for the A-83 mutants that survived the corrected mutation run. Most of them
  * survived because the copy without diacritics caught the same sentence, so each case uses a word only one of the
  * two rules knows: the verb "đặt" and the word "ổn" exist only on the rule with diacritics (on the copy "dat" is also
  * "đạt", "on" also "ôn"/"ơn"), and a misspelled tone ("nàỵ", "xọng") exists only on the copy.

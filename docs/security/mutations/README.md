@@ -1,9 +1,9 @@
-# Output validator mutation lists (MUTATION-RERUN-A83-A86, A-94)
+# Output validator mutation lists (MUTATION-RERUN-A83-A86, A-95)
 
 Mutation evidence for the model-output validator (`backend/src/main/java/com/secureerp/agent/agent/internal/OutputValidator.java`), kept in the repository so it can be re-run. Synthetic text only. No customer data.
 
 ## Why
-A-90 found that the scratchpad mutation runner used for A-83 to A-89 called `cmd /c mvnw.cmd`. Because `NoDefaultCurrentDirectoryInExePath=1` is set on the development machine, Maven never started, and every mutant was reported as red. A-88 and A-89 were re-run in A-90. The lists for A-83 (PR #67) and A-86 (PR #69) had been overwritten, so they were rebuilt here (owner 2026-12-01, "theo đề xuất" = 1A–5A, DECISIONS_REQUIRED A-94).
+A-90 found that the scratchpad mutation runner used for A-83 to A-89 called `cmd /c mvnw.cmd`. Because `NoDefaultCurrentDirectoryInExePath=1` is set on the development machine, Maven never started, and every mutant was reported as red. A-88 and A-89 were re-run in A-90. The lists for A-83 (PR #67) and A-86 (PR #69) had been overwritten, so they were rebuilt here (owner 2026-12-01, "theo đề xuất" = 1A–5A, DECISIONS_REQUIRED A-95).
 
 ## Files
 | File | Content |
@@ -25,7 +25,7 @@ Arguments after the list file select mutants by name. Test set: `-Dtest=OutputVa
 
 These lists were rebuilt from the mutant names (the A-86 replacement texts were lost, and the A-83 anchors were rewritten). The counts below are therefore not a like-for-like comparison with the counts reported for PR #67 and PR #69. Those counts are **void**: Maven never ran, so they show nothing about the tests then or now.
 
-| List | Previously reported (void) | First run, existing tests only | Final run, with the tests added in A-94 |
+| List | Previously reported (void) | First run, existing tests only | Final run, with the tests added in A-95 |
 |---|---|---|---|
 | A-83 | 47/47 red | **36/47 red**, 11 survived | **46/47 red**, 1 equivalent |
 | A-86 | 27/27 red | **26/27 red**, 1 survived | **27/27 red** |

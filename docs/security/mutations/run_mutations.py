@@ -1,4 +1,4 @@
-"""Mutation runner for the output validator lists (MUTATION-RERUN-A83-A86, DECISIONS_REQUIRED A-94).
+"""Mutation runner for the output validator lists (MUTATION-RERUN-A83-A86, DECISIONS_REQUIRED A-95).
 
 Usage (from the repository root, Windows or POSIX):
     python -I docs/security/mutations/run_mutations.py docs/security/mutations/a83_order_claim.py [name ...]
