@@ -504,7 +504,7 @@ describe('CustomerChatPage · accessibility fixes', () => {
     await user.click(screen.getByRole('button', { name: 'Xác nhận báo giá' }));
 
     await screen.findAllByText('Đã gửi yêu cầu đặt hàng');
-    expect(screen.getByRole('region', { name: `Báo giá ${REF}` })).toHaveFocus();
+    await waitFor(() => expect(screen.getByRole('region', { name: `Báo giá ${REF}` })).toHaveFocus());
   });
 
   it('forgets a quote that is gone when it is read again (L5)', async () => {

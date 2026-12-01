@@ -1,6 +1,15 @@
 # Session handoff — AutoParts Agent Sandbox (APAS)
 
-## Current: A-96 approval recorded, milestone A chosen, 2026-12-01
+## Current: FE-SHELL-FLAKY unit tests that failed on a busy machine, 2026-12-01
+- Worktree `D:/Project_Private/AI-Agent-flaky`, branch `fix/FE-SHELL-FLAKY` on top of `docs/A-96-approval` (`41bf594`, from `main` `8af10c1`). Milestone A item 4 (owner 2026-12-01).
+- Cause: (1) `expect(await findBy…).toHaveFocus()` checks focus as soon as the element appears, but the focus move runs in a React effect after it; (2) long user-event tests (F4 Inspector) passed the 5 s test budget and the 1 s `findBy` budget when the CPU was busy (parallel sessions, a Maven build).
+- Change (tests and test config only, no app code): `waitFor` around 8 focus checks (`shell.test.tsx` ×3, `App.test.tsx`, `CustomerChatPage.test.tsx`, `StaffWorkspace.test.tsx` ×3, `orders.test.tsx`); `vite.config.ts` `testTimeout: 20_000`; `src/test/setup.ts` `configure({ asyncUtilTimeout: 5_000 })`. Every assertion unchanged.
+- Tests (VERIFIED 2026-12-01): before the fix, three `npx vitest run` in parallel × 3 rounds: 7 of 9 runs failed (F4 timeouts 6×, shell 1×); single runs 6/6 green. After: same stress 9/9 green (373 tests per full run), `npm run typecheck` 0.
+- NOT RUN: CI (none configured).
+- Rollback: revert the commit.
+- Next: owner pushes `docs/A-96-approval` then this branch (it contains the A-96 commit; merge that PR first); then milestone A: FE-E2E-ORDERS (needs `APAS_DEMO_PASSWORD`), SEC06-WALLCLOCK, ACC-01 re-run.
+
+## Previous: A-96 approval recorded, milestone A chosen, 2026-12-01
 - Branch `docs/A-96-approval` from `main` `8af10c1` (PR #81 EP-10e merged; PR #82 OUTPUT-ORDER-CLAIM-CROSS-TURN, A-97, merged meanwhile). Docs only.
 - Owner 2026-12-01: A-96 "theo đề xuất" (FE-UI-D39..D42 approved, copy beyond the spec kept). Status rows updated: DECISIONS_REQUIRED A-96 DECIDED, DECISIONS D39–D42, PROGRESS P4, SCREEN_INVENTORY G1/G2, P4 phase, IMPLEMENTATION_PLAN EP-10e and FE-UI-P4.
 - Owner 2026-12-01 picked milestone A (PoC demo complete, gate G3) as the near target: (1) this record; (2) FE-E2E-ORDERS (needs `APAS_DEMO_PASSWORD`); (3) SEC06-WALLCLOCK; (4) FE-SHELL-FLAKY; (5) optional SEC-05 seven-day logs; then ACC-01 re-run with qa-gatekeeper. SEC03-F2 and image OCR stay known limits (need a real ERP, D-01). Batches A–E (milestone B) wait for UX/UC/contract decisions; G4–G5 (milestone C) wait for D-01..D-11.

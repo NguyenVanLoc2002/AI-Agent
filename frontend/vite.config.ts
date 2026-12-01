@@ -49,6 +49,9 @@ export default defineConfig({
     // Dates on screen use the viewer's time zone; tests pin it so the expected text is stable.
     env: { TZ: 'UTC' },
     restoreMocks: true,
+    // FE-SHELL-FLAKY: under CPU load (parallel sessions, a Maven build) long user-event tests passed 5 s and findBy
+    // passed 1 s. Larger budgets only; every assertion stays the same.
+    testTimeout: 20_000,
     // Browser tests run with Playwright, not Vitest: against the real backend (`npm run e2e`, FE-E2E) and the shell
     // against the dev mock (`npm run e2e:shell`, FE-UI-P2).
     exclude: [...configDefaults.exclude, 'e2e/**', 'e2e-shell/**'],
