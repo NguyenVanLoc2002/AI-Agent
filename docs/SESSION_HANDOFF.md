@@ -1,6 +1,15 @@
 # Session handoff — AutoParts Agent Sandbox (APAS)
 
-## Current: FE-UI-P4-T00 batch G design approved, 2026-12-01
+## Current: FE-UI-P4 EP-10e staff order screens G1/G2, 2026-12-01
+- Worktree `D:/Project_Private/AI-Agent-orders`, branch `feat/EP-10e-staff-orders` from `main` `9c8b8d0` (batch G design PR #79 merged). DECISIONS_REQUIRED A-95 (PROPOSED, owner review), FE-UI-D39..D42.
+- Change (frontend): `src/api/orders.ts` (+test), `src/pages/orders/{orderList,AwaitingDecisionPage,UnknownOrdersPage}.tsx` (+`orders.test.tsx`), `src/app/{routes,App,toast}.tsx`, `src/design-system/components/forms/Radio.{jsx,d.ts}` (reviewed copy) + `sources.json` + `index.ts`, `src/mocks/backend.ts` (+test), `src/app/shell.test.tsx` (SALES has 3 screens; paths without digits), `e2e-shell/shell.spec.ts` (G1/G2 at 1440, 1024). Docs: A-95, DECISIONS, PROGRESS, SCREEN_INVENTORY, P4 phase, IMPLEMENTATION_PLAN (EP-10e, FE-UI-P4 DONE pending review; FE-E2E-ORDERS PROPOSED), frontend README.
+- Tests (VERIFIED 2026-12-01): typecheck 0; vitest 373 passed twice; build + verify-no-mocks 0; ds:verify 75; npm audit 0; e2e:shell 15 passed; 5 mutants red.
+- NOT RUN: `npm run e2e` against the jar (no `APAS_DEMO_PASSWORD`, FE-E2E-ORDERS); screen reader; browser contrast.
+- Review (advisory): security-auditor 0H/0M/4L, ux-workflow-reviewer 0H/3M/6L; fixed except UX L4 (cannot happen) and L9 (copy for the owner).
+- Rollback: revert the commit; no migration.
+- Next: (1) owner reviews A-95, pushes, opens the PR; (2) FE-E2E-ORDERS when a demo password and a way to create an OUTCOME_UNKNOWN order exist; (3) FE-SHELL-FLAKY (shell focus test failed 1 of 3 full runs on 2026-12-01, not seen in this branch's 4 runs).
+
+## Previous: FE-UI-P4-T00 batch G design approved, 2026-12-01 — merged (PR #79)
 - Worktree `D:/Project_Private/AI-Agent-batchg`, branch `docs/P4-T00-batch-g-design` from `main` `f873f1b`; `main` with CHAT-SYSTEM-TEXT (PR #78, A-93) merged in, decision renumbered A-94. Owner 2026-12-01: drew batch G on the Design canvas in Claude, then "theo đề xuất": DECISIONS_REQUIRED A-94, FE-UI-D34..D38.
 - Change (docs only): `docs/design/specs/60-batch-g-don-hang-nhan-vien.md`; `docs/design/prototypes/G1-Awaiting(-1024)`, `G1-Confirm`, `G2-Unknown(-1024)`, `G2-Reconcile`, `G-States`, `G-Labels` `.dc.html` (canvas `Main` renamed `G1-Awaiting`); PROGRESS, SCREEN_INVENTORY, DECISIONS, P4 phase, brief, DESIGN_GUIDE, design README, IMPLEMENTATION_PLAN FE-UI-P4 READY.
 - Tests: none (no code). Frontend check of the session, 2026-12-01 on `main` `ba9dc84`: typecheck 0, ds:verify 0 (73), `npx vitest run` flaky: 318/318 once, 317/318 once (`src/app/shell.test.tsx` focus test), exit 1 once more; the file alone 3/3 green (FE-SHELL-FLAKY to open).

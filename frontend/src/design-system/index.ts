@@ -9,6 +9,8 @@ export { Switch } from './components/forms/Switch';
 export { Input } from './components/forms/Input';
 export { Select } from './components/forms/Select';
 export { Textarea } from './components/forms/Textarea';
+// FE-UI-P4 (A-95, FE-UI-D39): reviewed copy, option descriptions are linked to the radio.
+export { Radio } from './components/forms/Radio';
 export { EmptyState } from './components/feedback/EmptyState';
 export { Alert } from './components/feedback/Alert';
 export { Dialog } from './components/feedback/Dialog';

@@ -35,8 +35,8 @@ Trạng thái: **DONE** = đã có mã + test (trước kế hoạch này) · **
 ### 2.2 Đơn hàng của nhân viên (EP-10e)
 | Mã | Màn hình | Route đề xuất | Vai trò | UC | API | Thiết kế | Trạng thái | Phase |
 |---|---|---|---|---|---|---|---|---|
-| G1 (tạm) | Đơn chờ ghi quyết định duyệt | `#/don-hang/cho-duyet` | SALES team khách | UC-04 | `GET orders/awaiting-decision`, `POST …/staff-decision` | `G1-Awaiting`, `G1-Confirm`, `G-States` (`specs/60`, duyệt 2026-12-01) | READY | P4 |
-| G2 (tạm) | Đơn chưa rõ kết quả ERP — đối soát | `#/don-hang/doi-soat` | SALES team khách | UC-04 | `GET orders/unknown`, `POST …/reconcile` | `G2-Unknown`, `G2-Reconcile`, `G-States` (`specs/60`, duyệt 2026-12-01) | READY | P4 |
+| G1 (tạm) | Đơn chờ ghi quyết định duyệt | `#/don-hang/cho-duyet` | SALES team khách | UC-04 | `GET orders/awaiting-decision`, `POST …/staff-decision` | `G1-Awaiting`, `G1-Confirm`, `G-States` (`specs/60`, duyệt 2026-12-01) | DONE (A-95, chờ duyệt) | P4 |
+| G2 (tạm) | Đơn chưa rõ kết quả ERP — đối soát | `#/don-hang/doi-soat` | SALES team khách | UC-04 | `GET orders/unknown`, `POST …/reconcile` | `G2-Unknown`, `G2-Reconcile`, `G-States` (`specs/60`, duyệt 2026-12-01) | DONE (A-95, chờ duyệt) | P4 |
 
 ### 2.3 Batch A–E (thiết kế 16–17/11/2026, chưa phê duyệt)
 | Mã | Màn hình | Route dự kiến | UC / BR | API cần | Xung đột / câu hỏi mở | Trạng thái |
@@ -75,7 +75,7 @@ Trạng thái: **DONE** = đã có mã + test (trước kế hoạch này) · **
 | forms | Field | có · export P1 | form lọc F4, P4 | P1 ✔ | |
 | forms | SearchField | chưa | SH-02, A | P5 | |
 | forms | Checkbox | có (P1, không export, D10) | DataTable | P1 ✔ | `aria-checked` dư trên input gốc; chưa đặt `indeterminate` gốc |
-| forms | Radio | chưa | P4 (nếu thiết kế dùng) | P4 | |
+| forms | Radio | có* (P4, D39) | G2 | P4 ✔ | tên = nhãn, mô tả `aria-describedby` |
 | feedback | Alert, Dialog, EmptyState, Skeleton | có | F1–F5 | — | |
 | feedback | Toast, ToastViewport | có (P1) | SH-08, F2 "bị nhận trước", P4 | P1 ✔ | chỉ hiện chuỗi được truyền; chính sách ở `useToast` P2 |
 | feedback | Tooltip | có* (P1, D11) | sidebar thu gọn | P1 ✔ | sửa WCAG 1.4.13/4.1.2 |

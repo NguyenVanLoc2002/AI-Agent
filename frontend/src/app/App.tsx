@@ -6,6 +6,8 @@ import { CustomerChatPage } from '../pages/CustomerChatPage';
 import { KillSwitchPage } from '../pages/KillSwitchPage';
 import { SecurityInspectorPage } from '../pages/inspector/SecurityInspectorPage';
 import { StaffWorkspace } from '../pages/staff/StaffWorkspace';
+import { AwaitingDecisionPage } from '../pages/orders/AwaitingDecisionPage';
+import { UnknownOrdersPage } from '../pages/orders/UnknownOrdersPage';
 import { LoginPage } from '../pages/LoginPage';
 import { conversationMemory } from './conversationMemory';
 import { documentTitle, homeRoute, resolve, routesFor, type ScreenKey } from './routes';
@@ -160,6 +162,8 @@ function Screen({ screen, session, onUnauthenticated }: { screen: ScreenKey; ses
   switch (screen) {
     case 'kill-switch': return <KillSwitchPage onUnauthenticated={onUnauthenticated} />;
     case 'inbox': return <StaffWorkspace onUnauthenticated={onUnauthenticated} />;
+    case 'awaiting': return <AwaitingDecisionPage onUnauthenticated={onUnauthenticated} />;
+    case 'unknown': return <UnknownOrdersPage onUnauthenticated={onUnauthenticated} />;
     case 'inspector': return <SecurityInspectorPage onUnauthenticated={onUnauthenticated} />;
     case 'chat': return <CustomerChatPage customerLinked={session.customerLinked} onUnauthenticated={onUnauthenticated} />;
   }

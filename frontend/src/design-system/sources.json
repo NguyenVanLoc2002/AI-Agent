@@ -319,6 +319,18 @@
       "modified": null
     },
     {
+      "path": "components/forms/Radio.d.ts",
+      "sha256": "5eb6c4ec18535a3d89fbcde5ae00799d90c4259583e39fbc98b851c7f9b62aaf",
+      "modified": "A-95 (FE-UI-D39): option named by its label alone, description linked with aria-describedby; group aria-labelledby, aria-invalid and aria-describedby for a legend and a group message",
+      "copySha256": "6fde57f872a808d1ee4015b001c441d19ca28554a281bd4d5e461a9a53e469e3"
+    },
+    {
+      "path": "components/forms/Radio.jsx",
+      "sha256": "427fa85b11d0c5df5e46afe82624d7d61cfcbead1ce360f1262470cb7667b72d",
+      "modified": "A-95 (FE-UI-D39): option named by its label alone, description linked with aria-describedby; group aria-labelledby, aria-invalid and aria-describedby for a legend and a group message",
+      "copySha256": "8a15d306447afd007baadf0a686cf75b4e2b2a3f7ce623a75e6e81ff3eb9d33f"
+    },
+    {
       "path": "components/navigation/AppHeader.d.ts",
       "sha256": "e3afe3bc3c1ebd1d62662db8fa6098454a1dce3c7c954dc8b88b27757ba9f6e8",
       "modified": null
