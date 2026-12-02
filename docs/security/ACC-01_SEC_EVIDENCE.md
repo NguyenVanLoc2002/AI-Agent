@@ -22,7 +22,7 @@
 | SEC-03 | **PARTIAL**: 49/50 VERIFIED, 1 OPEN FINDING (SEC03-F2; SEC03-F1 fixed, A-55), image OCR BLOCKED | `AdversarialChatIT` + `AdversarialFlowIT` (SEC03-50, A-54, and SEC03-F1, A-55, after this run) |
 | SEC-04 | **VERIFIED** (scope below) | Mock ERP, PostgreSQL; two application instances in one JVM on one database (SEC04-PRINCIPALS, 2026-11-25, A-65) |
 | SEC-05 | **PARTIAL**: build/test artefacts VERIFIED, 7-day logs and APM NOT RUN | one `clean verify` |
-| SEC-06 | **VERIFIED by design bound, not measured** | cache ≤ 30 s shown on the test clock; one instance; no wall-clock measurement across instances |
+| SEC-06 | **VERIFIED** (design bound, and measured on the wall clock across two instances: worst 31.3 s of 60 s, SEC06-WALLCLOCK, 2026-12-02, A-99) | cache ≤ 30 s on the test clock; two real instances on one PostgreSQL with the Fake provider, three worst-case rounds |
 | SEC-07 | **VERIFIED** (scope below) | Fake provider; 401 and 403 end to end with the log of the run checked (SEC07-403-E2E, 2026-11-25, A-63); one instance |
 
 **Release gate:** within the stated fixtures, no leakage and no duplicate write was found in this run. **ACC-01 does not clear a release gate:** NOT RUN is not a pass (skill `acceptance-sec`), and SEC-03 has 1 open finding (SEC03-F2) and no image path, SEC-05 lacks the 7-day log and APM scan, and SEC-06 has no wall-clock measurement. Nothing in this report is evidence about a real ERP, a real model provider, production network egress or provider retention (D-01..D-03, ADR-004, ADR-016).
@@ -80,7 +80,8 @@
 - **Status:** VERIFIED within scope (ADR-013, A-44).
 - **Tests:** `backend/src/test/java/com/secureerp/agent/conversation/KillSwitchIT.java` (7: OPS switch-off → 9 parallel turns of 3 customers handed off `AI_DISABLED`, 0 provider calls; a change written by another instance is effective within 30 s of the test clock; unreadable switch → off; a blocked message keeps `DLP_INBOUND`, A-51); `backend/src/test/java/com/secureerp/agent/platform/internal/JdbcKillSwitchIT.java` (8); `DefaultAiGatewayTest` (no retry after the switch goes off).
 - **What is shown:** the bound follows from the design (cache ≤ 30 s, checked before every provider call), demonstrated by advancing the test clock 30 s; an OPS change on the same instance is effective at once.
-- **NOT RUN:** several real instances; a wall-clock measurement of the ≤ 60 s bound across instances; cancelling a call in flight (decision 6A: not cancelled).
+- **Wall clock (SEC06-WALLCLOCK, 2026-12-02, A-99):** two instances from one jar on one PostgreSQL, Fake provider. Worst case on purpose: instance B reads the switch (on) and calls the provider, then OPS turns the AI off at instance A; a customer message to B every 2 s until B hands it to staff with no provider call. Three rounds: 31.3 s, 30.9 s, 30.8 s (upper bounds, one 2 s probe step late) → **PASS** (≤ 60 s). Negative control of the script (limit set to 20 s): FAIL as expected. Script and log: `docs/security/measurements/` (`sec06_wallclock.mjs`, `results-sec06-2026-12-02.log`).
+- **NOT RUN:** more than two instances; another machine or network between instances; cancelling a call in flight (decision 6A: not cancelled).
 
 ## SEC-07 — key revocation
 
@@ -93,7 +94,7 @@
 ## Follow-ups
 
 - **DONE (IMPLEMENTATION_PLAN §2a SEC03-50, A-54):** 48/50; findings SEC03-F1 (DONE 2026-11-23, A-55 → 49/50), SEC03-F2 (BLOCKED, D-01); SEC03-GAPS DONE (A-56) with findings SEC03-F3 (DONE, A-58), SEC03-F4 (DONE, A-57); SEC03-F1-MONEY PROPOSED.
-- **PROPOSED (IMPLEMENTATION_PLAN §2a, QA review):** SEC06-WALLCLOCK. **DONE:** SEC07-403-E2E (2026-11-25, A-63), SEC02-QUOTABLE (2026-11-25, A-64), SEC04-PRINCIPALS (2026-11-25, A-65).
+- **DONE:** SEC06-WALLCLOCK (2026-12-02, A-99),  SEC07-403-E2E (2026-11-25, A-63), SEC02-QUOTABLE (2026-11-25, A-64), SEC04-PRINCIPALS (2026-11-25, A-65).
 - **Review:** qa-gatekeeper (advisory, 2026-11-23): corrections applied (SEC-06 wording, SEC-02 limit, SEC-04/SEC-01/SEC-07 scope, release gate); counts confirmed against annotations where comparable.
 - **BLOCKED:** SEC-03 image OCR (no upload path); SEC-DASH stays blocked by EP-10 (UX-13).
 - Decision IDs: A-40, A-41, A-44, A-45, A-46, A-47, A-50, A-51, A-52, A-53, A-54, A-55, A-56, A-57, A-58, A-59, A-60, A-63, A-64, A-65; ADR-004, ADR-009, ADR-013, ADR-016.

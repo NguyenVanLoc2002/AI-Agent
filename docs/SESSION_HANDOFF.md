@@ -8,7 +8,16 @@
 - Review (advisory): security-auditor 0H/3M/8L, qa-gatekeeper 0H/3M/5L; fixed by 5A–7A and tests, gaps in A-100.
 - Rollback: revert the commit; no migration, no data change.
 - Merge: `origin/main` `beb70c9` (PRs #83–#85: A-96 approval, FE-SHELL-FLAKY, FE-E2E-ORDERS A-98) merged into the branch; conflicts only here and in DECISIONS_REQUIRED (A-98 there, A-100 here); no backend change in `main`.
-- Next: owner pushes and opens the PR; then PROPOSED SEC03-F1-MONEY, OUTPUT-SYMBOL-ALLOW, OUTPUT-ORDER-STATUS-SERVER, CHAT-SYSTEM-TIME, FE-OFF-UNREADABLE, SEC04-OVERLAP.
+- Merge 2: `origin/main` `c852c27` (SEC06-WALLCLOCK PR #86, A-99) merged; conflicts only here and in DECISIONS_REQUIRED; no backend change in `main`.
+- Next: review and merge PR #87; then PROPOSED SEC03-F1-MONEY, OUTPUT-SYMBOL-ALLOW, OUTPUT-ORDER-STATUS-SERVER, CHAT-SYSTEM-TIME, FE-OFF-UNREADABLE, SEC04-OVERLAP.
+
+## Previous: SEC06-WALLCLOCK kill switch on the wall clock across two instances, 2026-12-02 — merged (PR #86)
+- Worktree `D:/Project_Private/AI-Agent-flaky`, branch `docs/SEC06-WALLCLOCK` from `main` `beb70c9` (FE-E2E-ORDERS PR #85 merged). Milestone A item 3. DECISIONS_REQUIRED A-99.
+- Change (docs and a script): `docs/security/measurements/` (`sec06_wallclock.mjs`, `README.md`, `results-sec06-2026-12-02.log`); ACC-01_SEC_EVIDENCE SEC-06 row and section, SECURITY_TEST_MATRIX note, IMPLEMENTATION_PLAN SEC06-WALLCLOCK DONE, A-99.
+- Result (VERIFIED 2026-12-02): worst 31.3 s of 60 s over three worst-case rounds → PASS; negative control (limit 20 s) FAIL as expected. Backends and Fake provider stopped; the `apas-e2e` database container is still up (synthetic data; `docker compose -p apas-e2e down -v` in `backend/` removes it).
+- NOT RUN: more than two instances, separate machines, cancelling an in-flight call (6A).
+- Rollback: revert the commit.
+- Next: (1) owner decides FE-E2E-ORDERS-G2 (A/B/C); (2) ACC-01 re-run with qa-gatekeeper for the final SEC-01..07 report of milestone A.
 
 ## Previous: FE-E2E-ORDERS G1 through the real backend, real-backend suite repaired, 2026-12-01 — merged (PR #85)
 - Worktree `D:/Project_Private/AI-Agent-flaky`, branch `feat/FE-E2E-ORDERS` from `main` `130d317` (PR #83, #84 merged). Milestone A item 2. DECISIONS_REQUIRED A-98.
