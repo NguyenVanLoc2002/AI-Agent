@@ -11,6 +11,7 @@ A-90 found that the scratchpad mutation runner used for A-83 to A-89 called `cmd
 | `run_mutations.py` | Runner. It calls the wrapper by its full path and runs a control first, which must pass. A mutant counts as RED only when surefire reports failing tests; a compile error or a missing test summary counts as INVALID. The source is restored after every mutant and checked by SHA-256. |
 | `a83_order_claim.py` | 47 mutants of A-83 (OUTPUT-ORDER-CLAIM-REST). The names come from the 2026-11-26 runner log. The anchors are rewritten against the current code. |
 | `a97_cross_turn.py` | 14 mutants of A-97 (OUTPUT-ORDER-CLAIM-CROSS-TURN). It uses `IT_TESTS`, so the store mutants run against PostgreSQL. Result 2026-12-01 after the review fixes: 14/14 red, control 67 (`results-a97-2026-12-01.log`). |
+| `a100_code_lookalike.py` | 34 mutants of A-100 (OUTPUT-CODE-LOOKALIKE): letters for digits, any-case codes, technical shapes. Result 2026-12-02: 34/34 red, control 1535 (`results-a100-2026-12-02.log`). |
 | `a86_english_money.py` | 27 mutants of A-86 (OUTPUT-ENGLISH-MONEY). The names come from the 2026-11-26 runner log. The replacement texts were lost, so each mutant is rebuilt from its name. |
 
 Run from the repository root:

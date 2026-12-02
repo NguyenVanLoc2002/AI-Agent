@@ -1,6 +1,15 @@
 # Session handoff — AutoParts Agent Sandbox (APAS)
 
-## Current: OUTPUT-ORDER-CLAIM-CROSS-TURN a quote from an earlier turn makes the order-claim check strict, 2026-12-01 — PR #82 open
+## Current: OUTPUT-CODE-LOOKALIKE letters for digits in amounts, part codes in any case, 2026-12-02 — committed locally
+- Branch `fix/OUTPUT-CODE-LOOKALIKE` from `main` `8af10c1` (PR #82 merged). Owner 2026-12-01 ("theo đề xuất" = 1A–4A) and 2026-12-02 after the reviews (5A–7A): DECISIONS_REQUIRED A-100 (written as A-98; PR #85 took A-98, the open SEC06-WALLCLOCK branch uses A-99).
+- Change (backend only): `OutputValidator` (`ANY_CASE_CODE`, `TECHNICAL`, `ZERO_LIKE`, `DIGIT_LOOKALIKE_RUN`, `DIGITLESS_CLUSTER`, `foldDigitLookalikes`, order of checks); new `OutputValidatorLookalikeTest` (97); mutations `docs/security/mutations/a100_code_lookalike.py` (34/34 red). No migration.
+- Tests (VERIFIED 2026-12-02): `cd backend && ./mvnw -B clean verify` exit 0, 10:36–10:39 UTC (surefire 2687, failsafe 339 with 1 skipped pre-existing SEC03-F2, sec05-artifact-scan 1); mutations 34/34 red (control 1535); probe before and after the change.
+- NOT RUN: frontend and E2E (no frontend change); CI.
+- Review (advisory): security-auditor 0H/3M/8L, qa-gatekeeper 0H/3M/5L; fixed by 5A–7A and tests, gaps in A-100.
+- Rollback: revert the commit; no migration, no data change.
+- Next: owner pushes and opens the PR (merge `main` first: A-98 and A-99 are taken); then PROPOSED SEC03-F1-MONEY, OUTPUT-SYMBOL-ALLOW, OUTPUT-ORDER-STATUS-SERVER, CHAT-SYSTEM-TIME, FE-OFF-UNREADABLE, SEC04-OVERLAP.
+
+## Previous: OUTPUT-ORDER-CLAIM-CROSS-TURN a quote from an earlier turn makes the order-claim check strict, 2026-12-01 — merged (PR #82)
 - Branch `fix/OUTPUT-ORDER-CLAIM-CROSS-TURN` from `main` `3d55c29` (MUTATION-RERUN PR #80 merged). Owner 2026-12-01 ("theo đề xuất" = 1A–4A): DECISIONS_REQUIRED A-97 (written as A-96; the open EP-10e branch in `AI-Agent-orders` uses A-96).
 - Change (backend only): migration `V22__conversation_quote_issued.sql`; `ConversationStore` (`markQuoteIssued`, flag read in `admit`), `ChatService` (record on an issued quote, also before a handoff), `AgentReply.Handoff.quoteIssued`, `AgentTurn.quoteIssuedEarlier`, `DefaultAgent` (orderContext, every handoff exit reports an issued quote). Tests: `DefaultAgentTest`, `ChatServiceTest`, new `OrderClaimCrossTurnIT` (4), `ApplicationBootstrapIT` (V22). Mutations: `docs/security/mutations/a97_cross_turn.py` (14/14 red), runner `IT_TESTS`.
 - Tests (VERIFIED 2026-12-01): `cd backend && ./mvnw -B clean verify` exit 0, 07:46–07:50 UTC (surefire 2590, failsafe 339 with 1 skipped pre-existing SEC03-F2, sec05-artifact-scan 1); mutations 14/14 red (control 67), source restored.

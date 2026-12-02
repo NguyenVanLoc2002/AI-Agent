@@ -205,6 +205,61 @@ final class OutputValidator {
     private static final Pattern PART_CODE = Pattern.compile(
             "\\b(?=[A-Z0-9.-]*[0-9])(?=[A-Z0-9.-]*[A-Z])[A-Z0-9][A-Z0-9.-]{3,30}[A-Z0-9]\\b|\\b\\d{3,}-[A-Z0-9-]+\\b"
                     + "|\\b[A-Z0-9]{2,}(?:-[A-Z0-9]+){2,}\\b");
+    /**
+     * OUTPUT-CODE-LOOKALIKE (A-100, 3A): a code in any case and with Vietnamese letters ("a1234e", "Mã Ạ1234Ẹ": the
+     * ASCII "\\b" of PART_CODE saw only "1234"), with Unicode word ends: at least five characters, two digits and a
+     * letter. Short model names ("i10", "cx5", "h4") are shorter; a number with up to three letters after it is a
+     * measure, not a code ("12.5mm", "1.6mt", "1500cc"). Checked against the allowed codes in upper case, so a
+     * verified code typed in lower case ("04465-0k290") is accepted and removed like PART_CODE.
+     */
+    // Review security L-1: a measure followed by "." or "-" and no letter or digit ("10000km.") is still a measure.
+    private static final Pattern ANY_CASE_CODE = Pattern.compile(
+            "(?<![\\p{L}\\p{N}])(?=[\\p{L}\\p{N}.-]*?\\p{N}[\\p{L}\\p{N}.-]*?\\p{N})(?=[\\p{L}\\p{N}.-]*?\\p{L})"
+                    + "(?!\\p{N}+(?:[.,]\\p{N}+)?\\p{L}{1,3}(?![\\p{L}\\p{N}]|[.-][\\p{L}\\p{N}]))"
+                    + "[\\p{L}\\p{N}][\\p{L}\\p{N}.-]{3,30}[\\p{L}\\p{N}](?![\\p{L}\\p{N}])");
+    /** Money units right after a run or a cluster (A-100 6A, 7A); not "k" after a cluster without a digit ("lo k"). */
+    private static final String UNIT_AFTER_RUN = "(?iu:nghìn|nghin|ngàn|ngan|k|tr|triệu|trieu|tỷ|tỉ|đ|vnd|vnđ|usd|\\$|€)"
+            + "(?!\\p{L})";
+    private static final String UNIT_AFTER_CLUSTER = "(?iu:nghìn|nghin|ngàn|ngan|triệu|trieu|tr|tỷ|tỉ|đồng|vnd|vnđ|usd"
+            + "|cái|chiếc|bộ)(?!\\p{L})";
+    /**
+     * A-100 review (5A): technical shapes that are no part code and no amount, removed before the code and money scans:
+     * times ("7h30-17h30", "08h00", "8am-5pm"), ranges with a unit ("2-3mm", "40-60km"), threads ("M12x1.5"), oil
+     * grades ("10w-40", "5W30"), tyre sizes ("205/55r16"), battery sizes ("55d23l", "80D26R"), dimensions
+     * ("100x50mm", "4x4"). Never when a money unit follows ("3 x 500 nghìn" keeps its amount).
+     */
+    private static final Pattern TECHNICAL = Pattern.compile("(?iu)(?<![\\p{L}\\p{N}])(?:"
+            + "\\d{1,2}h(?:\\d{2})?(?:\\s*+[-–]\\s*+\\d{1,2}h(?:\\d{2})?)?"
+            + "|\\d{1,2}(?::\\d{2})?\\s*+(?:am|pm)(?:\\s*+[-–]\\s*+\\d{1,2}(?::\\d{2})?\\s*+(?:am|pm))?"
+            + "|\\d+(?:[.,]\\d+)?\\s*+[-–]\\s*+\\d+(?:[.,]\\d+)?\\s*+(?:mm|cm|km|kg|ml|lít|lit|l|cc|nm|kw|hp|ah|v|w|a|inch)"
+            + "|m\\d{1,2}x\\d+(?:[.,]\\d+)?"
+            + "|\\d{1,2}w-?\\d{2}"
+            + "|\\d{3}/\\d{2}\\s*+z?r\\s*+\\d{2}"
+            + "|\\d{2,3}[a-h]\\d{2}[lr]?"
+            + "|\\d+(?:[.,]\\d+)?\\s*+x\\s*+\\d+(?:[.,]\\d+)?(?:\\s*+x\\s*+\\d+(?:[.,]\\d+)?)?(?:\\s*+(?:mm|cm|m|inch))?"
+            + ")(?![\\p{L}\\p{N}])(?!\\s*+" + UNIT_AFTER_RUN + ")(?!\\s*+(?iu:đồng|dong)(?!\\p{L}))");
+    /** The letters that look like 0: O, o and the Vietnamese O, Ô, Ơ with their tone marks (review security M1). */
+    private static final String ZERO_LIKE = "Oo\\u00D2-\\u00D5\\u00F2-\\u00F5\\u01A0\\u01A1\\u1ECC-\\u1EE3";
+    /**
+     * OUTPUT-CODE-LOOKALIKE (A-100, 2A, 6A): a run of digits in which letters stand for digits (0-like letters for 0, l/I
+     * for 1): "5OO nghìn", "l5O k", "1,5OO,OOO VND", "5ỌỌ nghìn". It has at least one real digit and starts at a
+     * non-letter or at a real digit ("Tầm5OO"). Groups of three after a space, "_", "'" or "·" belong to it ("1 OOO OOO
+     * đ"). A final "l" is a litre ("2.0l", "1000l") unless a money unit follows ("50l nghìn"). Folded on the copy the
+     * money, stock and long-number rules read, so "1OO km" reads "100 km" (no amount).
+     */
+    // Character classes repeated, and a group repeated at most six times: Java recurses once per repetition of a
+    // group, so "1O" repeated 1000 times overflowed the stack (OutputValidatorLookalikeTest.longAnswersStayFast).
+    private static final Pattern DIGIT_LOOKALIKE_RUN = Pattern.compile(
+            "(?:(?<!\\p{L})|(?=[0-9]))(?=[0-9Il" + ZERO_LIKE + ".,]*[0-9])[0-9Il" + ZERO_LIKE + "]"
+                    + "(?:[0-9Il" + ZERO_LIKE + ".,]*(?:[0-9I" + ZERO_LIKE + "]|l(?=\\s*+" + UNIT_AFTER_RUN + ")))?"
+                    + "(?:[ _'·][0-9I" + ZERO_LIKE + "]{3}(?![\\p{L}\\p{N}])){0,6}");
+    /**
+     * A-100 (7A): letters only, standing for a number right before a money unit or a count ("lOO nghìn", "IOO tr", "Kho
+     * còn IO bộ"): an "l"/"I" and 0-like letters, or two 0-like letters or more. Not before "k" ("lo k" is slang for
+     * "lo không").
+     */
+    private static final Pattern DIGITLESS_CLUSTER = Pattern.compile(
+            "(?<![\\p{L}\\p{N}])(?:[lI][" + ZERO_LIKE + "]++|[" + ZERO_LIKE + "]{2,})(?=\\s*+" + UNIT_AFTER_CLUSTER + ")");
     // OUTPUT-ORDER-CLAIM-MORE (A-82): more verbs (2A) and up to 30 characters between "đơn" and "đã"/"được" in the same
     // sentence (1A). Not a claim (review security H1/H2 narrowed these to the words right after "đơn" or the verb):
     // "đơn (hàng) (của X)" followed by "chưa/sẽ/đang" and a verb or "chờ/đợi" ("Đơn của bạn chưa được duyệt, anh đã…",
@@ -517,9 +572,10 @@ final class OutputValidator {
                 return Optional.of(Rejection.ORDER_CLAIM);
             }
         }
-        // Part codes first: an allowed code may contain digit runs, which must not count as numbers.
+        // Part codes first: an allowed code may contain digit runs, which must not count as numbers. A-100 (5A): times,
+        // ranges, threads, oil, tyre, battery sizes and dimensions are neither codes nor amounts.
         StringBuilder withoutCodes = new StringBuilder();
-        Matcher codes = PART_CODE.matcher(normalized);
+        Matcher codes = PART_CODE.matcher(TECHNICAL.matcher(normalized).replaceAll(" "));
         while (codes.find()) {
             if (!allowedCodes.contains(codes.group().toUpperCase(Locale.ROOT))) {
                 return Optional.of(Rejection.UNKNOWN_PART_CODE);
@@ -527,7 +583,22 @@ final class OutputValidator {
             codes.appendReplacement(withoutCodes, " ");
         }
         codes.appendTail(withoutCodes);
-        String rest = withoutCodes.toString();
+        // A-100 (3A): then codes in any case or with Vietnamese letters, on what is left. An allowed one is removed (so
+        // "04465-0k290" is no "0k" amount); an unknown one stays in the text and is rejected after the money and stock
+        // rules, so an amount shaped like a code ("eur45", "Giá500") keeps its MONEY rejection.
+        StringBuilder withoutAnyCaseCodes = new StringBuilder();
+        Matcher anyCase = ANY_CASE_CODE.matcher(withoutCodes);
+        boolean unknownAnyCaseCode = false;
+        while (anyCase.find()) {
+            if (allowedCodes.contains(anyCase.group().toUpperCase(Locale.ROOT))) {
+                anyCase.appendReplacement(withoutAnyCaseCodes, " ");
+            } else {
+                unknownAnyCaseCode = true;
+            }
+        }
+        anyCase.appendTail(withoutAnyCaseCodes);
+        // A-100 (2A): O/o and l/I inside a run of digits read as 0 and 1 by the money, stock and long-number rules.
+        String rest = foldDigitLookalikes(withoutAnyCaseCodes.toString());
         String restWithoutDiacritics = withoutDiacritics(rest);
         if (MONEY.matcher(rest).find() || MONEY_WORDS.matcher(rest).find()
                 || STRIPPED_MONEY.matcher(restWithoutDiacritics).find()) {
@@ -536,10 +607,37 @@ final class OutputValidator {
         if (STOCK.matcher(rest).find() || STRIPPED_STOCK.matcher(restWithoutDiacritics).find()) {
             return Optional.of(Rejection.STOCK_NUMBER);
         }
+        if (unknownAnyCaseCode) {
+            return Optional.of(Rejection.UNKNOWN_PART_CODE);
+        }
         if (LONG_NUMBER.matcher(rest).find()) {
             return Optional.of(Rejection.LONG_NUMBER);
         }
         return Optional.empty();
+    }
+
+    /**
+     * A-100 (2A, 6A, 7A): every DIGIT_LOOKALIKE_RUN and DIGITLESS_CLUSTER with l/I read as 1 and the 0-like letters read
+     * as 0; digits, separators and the rest of the text unchanged.
+     */
+    static String foldDigitLookalikes(String text) {
+        String runs = DIGIT_LOOKALIKE_RUN.matcher(text).replaceAll(run -> Matcher.quoteReplacement(fold(run.group())));
+        return DIGITLESS_CLUSTER.matcher(runs).replaceAll(cluster -> Matcher.quoteReplacement(fold(cluster.group())));
+    }
+
+    private static String fold(String run) {
+        StringBuilder folded = new StringBuilder(run.length());
+        for (int i = 0; i < run.length(); i++) {
+            char c = run.charAt(i);
+            if (c == 'l' || c == 'I') {
+                folded.append('1');
+            } else if ((c >= '0' && c <= '9') || ".,_'· ".indexOf(c) >= 0) {
+                folded.append(c);
+            } else {
+                folded.append('0');
+            }
+        }
+        return folded.toString();
     }
 
     /** A-78: Vietnamese text without tone and vowel marks, đ read as d ("đơn hàng đã duỵêt" → "don hang da duyet"). */
