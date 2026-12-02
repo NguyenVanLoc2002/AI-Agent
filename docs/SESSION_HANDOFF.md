@@ -1,6 +1,14 @@
 # Session handoff — AutoParts Agent Sandbox (APAS)
 
-## Current: FE-E2E-ORDERS G1 through the real backend, real-backend suite repaired, 2026-12-01
+## Current: SEC06-WALLCLOCK kill switch on the wall clock across two instances, 2026-12-02
+- Worktree `D:/Project_Private/AI-Agent-flaky`, branch `docs/SEC06-WALLCLOCK` from `main` `beb70c9` (FE-E2E-ORDERS PR #85 merged). Milestone A item 3. DECISIONS_REQUIRED A-99.
+- Change (docs and a script): `docs/security/measurements/` (`sec06_wallclock.mjs`, `README.md`, `results-sec06-2026-12-02.log`); ACC-01_SEC_EVIDENCE SEC-06 row and section, SECURITY_TEST_MATRIX note, IMPLEMENTATION_PLAN SEC06-WALLCLOCK DONE, A-99.
+- Result (VERIFIED 2026-12-02): worst 31.3 s of 60 s over three worst-case rounds → PASS; negative control (limit 20 s) FAIL as expected. Backends and Fake provider stopped; the `apas-e2e` database container is still up (synthetic data; `docker compose -p apas-e2e down -v` in `backend/` removes it).
+- NOT RUN: more than two instances, separate machines, cancelling an in-flight call (6A).
+- Rollback: revert the commit.
+- Next: (1) owner decides FE-E2E-ORDERS-G2 (A/B/C); (2) ACC-01 re-run with qa-gatekeeper for the final SEC-01..07 report of milestone A.
+
+## Previous: FE-E2E-ORDERS G1 through the real backend, real-backend suite repaired, 2026-12-01
 - Worktree `D:/Project_Private/AI-Agent-flaky`, branch `feat/FE-E2E-ORDERS` from `main` `130d317` (PR #83, #84 merged). Milestone A item 2. DECISIONS_REQUIRED A-98.
 - Change (tests only): `frontend/e2e/flows.spec.ts` (new G1 test; F1 amounts and "Tạm tính", F3 composer selectors updated for the FE-UI-P3 screens); docs: A-98, IMPLEMENTATION_PLAN (FE-E2E-ORDERS DONE for G1, FE-E2E-ORDERS-G2 PROPOSED), PROGRESS, frontend README.
 - How it ran: compose project `apas-e2e` on 127.0.0.1:55432 (5432 is used by another project on this machine), recreated with `down -v` before the run; jar from this branch with `-Pwith-frontend`; `backend/.env.dev` of the main folder loaded into the processes (never printed); `APP_DB_URL` pointed at 55432; Fake provider started by Playwright. The `apas-e2e` database container is still up (synthetic data); the backend is stopped.
