@@ -137,7 +137,10 @@ describe('F2 · staff inbox', () => {
 
     await waitFor(() => expect(count(backend, 'GET', LIST)).toBe(2));
     if (notice) expect(await screen.findByText(notice)).toBeInTheDocument();
-    else expect(await screen.findByRole('button', { name: /^Mở cuộc trò chuyện/ })).toHaveFocus();
+    else {
+      const open = await screen.findByRole('button', { name: /^Mở cuộc trò chuyện/ });
+      await waitFor(() => expect(open).toHaveFocus());
+    }
     expect(screen.queryByText('Cuộc trò chuyện đang bận')).not.toBeInTheDocument();
     expect(screen.queryByText('Yêu cầu đã có người nhận')).not.toBeInTheDocument();
   });
@@ -243,7 +246,7 @@ describe('F3 · held conversation', () => {
     expect(count(backend, 'GET', LIST)).toBe(1);
 
     await user.click(screen.getByRole('button', { name: 'Về hộp chờ' }));
-    expect(screen.getByRole('heading', { name: 'Hộp chờ nhân viên' })).toHaveFocus();
+    await waitFor(() => expect(screen.getByRole('heading', { name: 'Hộp chờ nhân viên' })).toHaveFocus());
     await waitFor(() => expect(count(backend, 'GET', LIST)).toBe(2));
   });
 
@@ -289,7 +292,7 @@ describe('F3 · held conversation', () => {
     expect(await screen.findByText('Không tìm thấy cuộc trò chuyện')).toBeInTheDocument();
     expect(screen.queryByText('Cho tôi giá tốt hơn nếu lấy 50 bộ')).not.toBeInTheDocument();
     expect(screen.queryByText(/₫/)).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Về hộp chờ' })).toHaveFocus();
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Về hộp chờ' })).toHaveFocus());
   });
 
   it('reads new messages on request without reading the prices again (decision 2A)', async () => {

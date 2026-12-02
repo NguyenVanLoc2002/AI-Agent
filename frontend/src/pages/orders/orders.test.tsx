@@ -134,7 +134,7 @@ describe('G1 · Đơn chờ ghi quyết định duyệt', () => {
 
     expect(await screen.findByText('Đơn đã có người ghi hoặc trạng thái đã đổi')).toBeInTheDocument();
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 1 })).toHaveFocus();
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveFocus());
     expect(reads(backend, AWAITING)).toBe(1);
     await user.click(screen.getByRole('button', { name: 'Tải lại để kiểm tra' }));
     expect(await screen.findByText('Chưa có đơn chờ ghi quyết định')).toBeInTheDocument();
